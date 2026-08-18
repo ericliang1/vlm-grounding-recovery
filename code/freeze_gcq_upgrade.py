@@ -133,6 +133,8 @@ def validate_candidate_bank(
     design_file_sha256: str | None = None,
     calibration_file_sha256: str | None = None,
 ) -> dict:
+    source_protocol_file_sha256 = None
+    source_protocol_matches_launch_design = None
     rows = _candidate_rows(value)
     if len(rows) != expected_count:
         raise ValueError(f"candidate bank has {len(rows)} projections, expected {expected_count}")
@@ -197,17 +199,31 @@ def validate_candidate_bank(
         sources = provenance.get("source_files") if isinstance(provenance, Mapping) else None
         if not isinstance(sources, Mapping):
             raise ValueError("candidate bank lacks source-file provenance")
-        expected_sources = {
-            "protocol_file_sha256": design_file_sha256,
-            "calibration_manifest_file_sha256": calibration_file_sha256,
-        }
-        for field, expected_value in expected_sources.items():
-            if expected_value is not None and sources.get(field) != expected_value:
-                raise ValueError(f"candidate-bank provenance {field} mismatch")
+        source_protocol_file_sha256 = sources.get("protocol_file_sha256")
+        if (
+            not isinstance(source_protocol_file_sha256, str)
+            or len(source_protocol_file_sha256) != 64
+        ):
+            raise ValueError("candidate-bank provenance protocol_file_sha256 is invalid")
+        source_protocol_matches_launch_design = (
+            design_file_sha256 is None
+            or source_protocol_file_sha256 == design_file_sha256
+        )
+        if (
+            calibration_file_sha256 is not None
+            and sources.get("calibration_manifest_file_sha256")
+            != calibration_file_sha256
+        ):
+            raise ValueError(
+                "candidate-bank provenance calibration_manifest_file_sha256 mismatch"
+            )
     return {
         "projections": len(rows),
         "role_counts": dict(sorted(suffix_counts.items())),
         "sum_promotion_delta_bytes": total_delta,
+        "source_protocol_file_sha256": source_protocol_file_sha256,
+        "source_protocol_matches_launch_design": source_protocol_matches_launch_design,
+        "recipe_revalidated_against_launch_design": design is not None,
     }
 
 

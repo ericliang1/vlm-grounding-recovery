@@ -87,7 +87,7 @@ def test_profile_pair_and_candidate_bank_validation():
         validate_candidate_bank(malformed)
 
 
-def test_candidate_bank_strictly_binds_design_and_calibration_sources():
+def test_candidate_bank_revalidates_recipe_and_strictly_binds_calibration():
     design = {
         "model": {
             "id": "Qwen/Qwen3-VL-2B-Instruct",
@@ -124,12 +124,15 @@ def test_candidate_bank_strictly_binds_design_and_calibration_sources():
         }},
     })
     bank["manifest_content_sha256"] = canonical_sha256(bank)
-    validate_candidate_bank(
+    validation = validate_candidate_bank(
         bank,
         design=design,
-        design_file_sha256="d" * 64,
+        design_file_sha256="e" * 64,
         calibration_file_sha256="c" * 64,
     )
+    assert validation["source_protocol_file_sha256"] == "d" * 64
+    assert validation["source_protocol_matches_launch_design"] is False
+    assert validation["recipe_revalidated_against_launch_design"] is True
     with pytest.raises(ValueError, match="calibration_manifest_file_sha256 mismatch"):
         validate_candidate_bank(
             bank,

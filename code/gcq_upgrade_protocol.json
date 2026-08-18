@@ -15,6 +15,12 @@
       "change": "bind a disjoint 512-image VQAv2-train control manifest and fully specify the MABA-style modality balance",
       "reason": "the pre-score integration audit found that the control data identity and image/text weighting were described but not hash-bound or numerically fixed",
       "upgraded_model_scores_seen": false
+    },
+    {
+      "at_utc": "2026-08-18T06:48:00Z",
+      "change": "derive relative-area quartile boundaries separately within the eligible REC and COCO-grounding candidate pools",
+      "reason": "the first score-blind real-data capacity check showed that common cross-task boundaries assigned too few REC images to the smallest cell because the two tasks have different box-scale distributions; no projection profile or decoded score had been produced. The already-built candidate bank is retained because this amendment changes no model, calibration, GPTQ recipe, architecture, or payload; the launch binder revalidates all of those bank-relevant fields and records the bank's source protocol hash explicitly",
+      "upgraded_model_scores_seen": false
     }
   ],
   "status": "design_frozen_inputs_unbound",
@@ -82,6 +88,7 @@
     "cells": {
       "tasks": ["rec", "coco_grounding"],
       "relative_area_quartiles": [1, 2, 3, 4],
+      "relative_area_quartile_scope": "derived separately within each eligible task candidate pool",
       "examples_per_task_quartile_cell": 64
     },
     "rec_sources": ["refcoco", "refcocoplus", "refcocog"],

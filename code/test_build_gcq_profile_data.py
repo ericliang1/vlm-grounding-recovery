@@ -212,6 +212,39 @@ def test_selection_and_metadata_are_invariant_to_candidate_input_order():
     assert canonical_json_bytes(second_metadata) == canonical_json_bytes(first_metadata)
 
 
+def test_quartiles_are_derived_separately_for_each_task_population():
+    rec, category = candidate_pools()
+    shifted = {1: 0.30, 2: 0.45, 3: 0.60, 4: 0.75}
+    for row in rec:
+        quartile = int(row["candidate_id"].split(":q", 1)[1].split(":", 1)[0])
+        relative_area = shifted[quartile]
+        row["bbox_xywh"][2] = relative_area * row["width"]
+        row["relative_area"] = relative_area
+
+    manifests, metadata = build_profile_manifests(
+        rec,
+        category,
+        seed=23,
+        category_cap=8,
+        min_absolute_size_count=8,
+    )
+
+    bounds = metadata["selection"]["quartile_bounds"]
+    assert set(bounds) == {"rec", "coco_grounding"}
+    assert bounds["rec"] != bounds["coco_grounding"]
+    expected = Counter(
+        {
+            (task, quartile): ROWS_PER_CELL
+            for task in ("rec", "coco_grounding")
+            for quartile in QUARTILES
+        }
+    )
+    for role in ROLES:
+        assert Counter(
+            (row["task"], row["area_quartile"]) for row in manifests[role]
+        ) == expected
+
+
 def test_infeasible_category_cap_fails_closed():
     rec, category = candidate_pools()
     for row in category:

@@ -35,9 +35,11 @@ require ``category``, integer ``category_id``, ``annotation_id``, and
 ``category_instance_count == 1``.  The latter count must include crowd
 annotations; it certifies that the category prompt is unambiguous in the
 official annotations.  Optional ``relative_area`` and ``absolute_size`` fields
-are checked against the box.  Quartiles, prompts, normalized answers, and UIDs
-are derived here.  Exclusion files are either JSON lists of integer image IDs or
-objects containing an ``image_ids`` list.
+are checked against the box.  Relative-area quartiles are derived separately
+within the eligible REC and COCO-grounding pools so that each task is
+stratified across its own scale distribution.  Prompts, normalized answers,
+and UIDs are derived here.  Exclusion files are either JSON lists of integer
+image IDs or objects containing an ``image_ids`` list.
 
 Selection is invariant to candidate input order: all choices are ranked by a
 namespaced SHA-256 key over the seed, role, constraint, and ``candidate_id``.
@@ -304,6 +306,31 @@ def area_quartile(value: float, bounds: Sequence[float]) -> int:
     return 4
 
 
+def _task_quartile_bounds(
+    value: Mapping[str, Sequence[float]] | Sequence[float],
+) -> dict[str, tuple[float, float, float]]:
+    """Normalize task-specific bounds, accepting legacy common bounds."""
+    if isinstance(value, Mapping):
+        if set(value) != set(TASKS):
+            raise ProfileDataError(
+                f"quartile bounds must contain exactly the tasks {TASKS!r}"
+            )
+        raw_by_task = value
+    else:
+        raw_by_task = {task: value for task in TASKS}
+    result: dict[str, tuple[float, float, float]] = {}
+    for task in TASKS:
+        raw = raw_by_task[task]
+        if len(raw) != 3:
+            raise ProfileDataError(
+                f"{task} quartile bounds must contain exactly three values"
+            )
+        bounds = tuple(float(item) for item in raw)
+        area_quartile(bounds[0], bounds)
+        result[task] = bounds
+    return result
+
+
 def selection_key(
     seed: int, role: str, constraint: str, candidate_id: str
 ) -> tuple[str, str]:
@@ -497,11 +524,12 @@ def _manifest_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 def validate_profile_manifests(
     manifests: Mapping[str, Sequence[Mapping[str, Any]]],
     *,
-    quartile_bounds: Sequence[float],
+    quartile_bounds: Mapping[str, Sequence[float]] | Sequence[float],
     excluded_image_ids: Iterable[int],
     category_cap: int,
     min_absolute_size_count: int,
 ) -> dict[str, dict[str, Any]]:
+    bounds_by_task = _task_quartile_bounds(quartile_bounds)
     excluded = set(excluded_image_ids)
     all_images: dict[str, set[int]] = {}
     summaries: dict[str, dict[str, Any]] = {}
@@ -536,7 +564,7 @@ def validate_profile_manifests(
             if row.get("split") != "train":
                 raise ProfileDataError(f"{role}/{row.get('uid')} is not training-only")
             expected_quartile = area_quartile(
-                float(row["relative_area"]), quartile_bounds
+                float(row["relative_area"]), bounds_by_task[row["task"]]
             )
             if row["area_quartile"] != expected_quartile:
                 raise ProfileDataError(
@@ -587,7 +615,7 @@ def build_profile_manifests(
     seed: int = 0,
     category_cap: int = DEFAULT_CATEGORY_CAP,
     min_absolute_size_count: int = DEFAULT_MIN_CATEGORY_SIZE_COUNT,
-    quartile_bounds: Sequence[float] | None = None,
+    quartile_bounds: Mapping[str, Sequence[float]] | Sequence[float] | None = None,
 ) -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
     """Normalize, select, validate, and describe the two profiling manifests."""
     if category_cap <= 0:
@@ -617,16 +645,23 @@ def build_profile_manifests(
     eligible_category = [
         row for row in normalized_category if row["image_id"] not in excluded
     ]
-    eligible = eligible_rec + eligible_category
     if quartile_bounds is None:
-        bounds = derive_quartile_bounds(row["relative_area"] for row in eligible)
+        bounds_by_task = {
+            "rec": derive_quartile_bounds(
+                row["relative_area"] for row in eligible_rec
+            ),
+            "coco_grounding": derive_quartile_bounds(
+                row["relative_area"] for row in eligible_category
+            ),
+        }
     else:
-        bounds = tuple(float(value) for value in quartile_bounds)
-        # Validate before assigning rows.
-        area_quartile(float(eligible[0]["relative_area"]), bounds) if eligible else area_quartile(0.5, bounds)
+        bounds_by_task = _task_quartile_bounds(quartile_bounds)
 
+    eligible = eligible_rec + eligible_category
     for row in eligible:
-        row["area_quartile"] = area_quartile(row["relative_area"], bounds)
+        row["area_quartile"] = area_quartile(
+            row["relative_area"], bounds_by_task[row["task"]]
+        )
 
     used_images: set[int] = set()
     manifests: dict[str, list[dict[str, Any]]] = {}
@@ -652,7 +687,7 @@ def build_profile_manifests(
 
     summaries = validate_profile_manifests(
         manifests,
-        quartile_bounds=bounds,
+        quartile_bounds=bounds_by_task,
         excluded_image_ids=excluded,
         category_cap=category_cap,
         min_absolute_size_count=min_absolute_size_count,
@@ -671,11 +706,13 @@ def build_profile_manifests(
             "rec_sources": list(REC_SOURCES),
             "category_cap_per_manifest": category_cap,
             "minimum_category_rows_per_absolute_size": min_absolute_size_count,
-            "quartile_bounds": list(bounds),
+            "quartile_bounds": {
+                task: list(bounds_by_task[task]) for task in TASKS
+            },
             "quartile_source": (
-                "derived from eligible normalized training candidates"
+                "derived separately within each eligible normalized training task"
                 if quartile_bounds is None
-                else "caller-supplied training-only bounds"
+                else "caller-supplied training-only bounds normalized by task"
             ),
         },
         "inputs": {
