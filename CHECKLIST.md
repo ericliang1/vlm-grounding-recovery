@@ -2,6 +2,62 @@
 
 Living checklist for the whole paper. Ticked items are done and verified.
 
+## Current state — updated 2026-08-19
+
+**Deadline:** ODI 2026, Aug 29 23:59 AoE (target Aug 27).
+**Governing plan:** the updated `GCQ Workshop Research Plan` (18 Aug 2026 PDF) supersedes
+the earlier workshop plan. It promotes a second model to a must-have, adds the
+edge-deployment motivation (S2.1), the candidate-box semantic-vs-coordinate diagnostic
+(E5), and actual memory/latency reporting (E6).
+
+### Reportable numbers (unchanged — still the ONLY publishable results)
+- REC on `rec_eval_refcoco_val_1k`: BF16 88.9 / W8-RTN 88.7 / **W4-RTN 84.5** / W4-GPTQ 85.4
+- v1 GCQ B=4.25 **86.6 (48% recovery)**, B=4.5 87.3 (64%); random 84.9, VQA-driven 85.1
+- Spearman rho(grounding, VQA) = 0.001, top-7 overlap 0/7
+- ODinW-13 held-out F1 0.582 -> 0.626
+
+### Frozen GCQ upgrade — allocation COMPLETE, evaluation PENDING
+- Beam finished 2026-08-18 21:47 (job 7224419, 3.4 h, exit 0): `status: complete`,
+  `stop_reason: non_positive_marginal` at round 15; 649 states scored.
+- Selection: **13 attention projections, 15,728,640 bytes**. Probe eight-cell macro GIoU
+  0.451879 -> **0.677056** (+0.225177). Adding a 14th module scored worse.
+- Members: L3.v L5.v L11.v L15.q L15.v L16.k L17.v L20.k L21.k L23.k L25.k L26.k L26.q
+  (scattered, not the v1 contiguous layer-10..17 band).
+- `gcq_secondary_b4_25.json` is byte-identical to the primary: the beam stopped far below
+  the 88,080,384-byte budget, so the 44,040,192-byte cap never binds. There is no separate
+  B=4.25 row to report.
+- **0.677 is NOT a recovery percentage.** The probe metric has no BF16 reference, so the
+  frozen formula (cand - W4)/(BF16 - W4) cannot be computed on it. Never quote it as a result.
+- Coarse historical control costs 44,040,192 bytes = 2.8x the new selection.
+
+### Jobs in flight
+| job | what it produces | state |
+|---|---|---|
+| 7226823 `gcq-cmp` | comparison plan decoded + scored on the probe (GIoU units) | queued |
+| 7226967 `gcq-dev` 1-17 | REC per arm on `rec_eval_refcoco_val_1k` -> the recovery table | queued |
+
+Dev-array task order: 1 BF16, 2 all_w4, 3 gcq_primary, 4 historical_coarse, 5 vqa_driven,
+6 maba_style_additive, 7 additive_gcq, 8-17 random seeds. **Tasks 1-3 answer the >=75% question.**
+
+### Not yet submitted
+- VQAv2 + POPE for the frozen configuration (protocol requires both within 1.5 points of W4)
+- Every confirmation run (still gated until materialization is immutable)
+
+### Environment facts that keep biting
+- `/projectnb/rise-tower` is at ~44.4 of 50 GB. Dense QDQ checkpoints are ~4 GB each, so
+  materialize into node-local `/scratch` (545 GB free) and delete after evaluating.
+- The projectnb store was trimmed to only what the upgrade run needed. RefCOCO/ODinW eval
+  images and the v1 recovery artifacts are NOT there; frozen manifests live in `code/subsets/`.
+  `rec_eval_refcoco_val_1k` images (132) were re-fetched 2026-08-19.
+- The l40s queue has been GPU-saturated; no single node had 3 free GPUs. Batch scripts now
+  read their granted GPU count from `CUDA_VISIBLE_DEVICES` and shard accordingly.
+- `freeze_gcq_upgrade.py` hashes only `code/*.py`, so adding `.sh` drivers does not disturb
+  the frozen implementation tree. Runtime workers verify only the launch-protocol file hash.
+
+### Driver scripts added 2026-08-18/19
+`batch_gcq_beam_loop.sh` (self-driving plan/eval/score/record loop), `batch_gcq_control_scores.sh`,
+`batch_gcq_comparison.sh`, `batch_gcq_devcheck.sh`.
+
 ## Results-improvement sprint — reopened 2026-08-14
 
 The goal is **higher quantized-model grounding accuracy**, not a larger BF16→W4
@@ -29,12 +85,12 @@ hurting general capability.
 - [ ] Correct the paper's historical “500 ODinW images” and “touched once” language after the rerun
 
 ### GCQ method upgrade — one intervention, better aligned
-- [ ] Generate exact GPTQ W4 and W8 candidates for every decoder projection from the same Hessian and W4-prefix activations; reuse those tensors in profiling and final checkpoints
-- [ ] Build a training-only, evaluation-disjoint profiling set that contains genuine small/medium/large boxes and both referring-expression and unambiguous category-grounding prompts
-- [ ] Profile `q/k/v/o` and `gate/up/down` projections separately; charge exact parameter/checkpoint bytes
-- [ ] Restrict the cheap proxy to the four numeric coordinate spans, then rerank a fixed top-24 shortlist with decoded paired GIoU
-- [ ] Replace one-shot ratio-greedy allocation with width-4 conditional beam/sequential selection; stop at non-positive marginal gain and report actual bits used
-- [ ] Compare at matched memory against uniform W4, original coarse GCQ, random, VQA-driven, and a clearly labeled MABA-style additive allocator
+- [x] Generate exact GPTQ W4 and W8 candidates for every decoder projection from the same Hessian and W4-prefix activations; reuse those tensors in profiling and final checkpoints (196-projection bank, 2026-08-18)
+- [x] Build a training-only, evaluation-disjoint profiling set that contains genuine small/medium/large boxes and both referring-expression and unambiguous category-grounding prompts (512-example proxy + image-disjoint 512-example decode set)
+- [x] Profile `q/k/v/o` and `gate/up/down` projections separately; charge exact parameter/checkpoint bytes (all 196 profiled on 3 GPUs)
+- [x] Restrict the cheap proxy to the four numeric coordinate spans, then rerank a fixed top-24 shortlist with decoded paired GIoU (`shortlist24.json` frozen 2026-08-18 10:18)
+- [x] Replace one-shot ratio-greedy allocation with width-4 conditional beam/sequential selection; stop at non-positive marginal gain and report actual bits used (stopped at 13 modules / 15,728,640 B; actual bits still to be reported from the packed payload)
+- [~] Compare at matched memory against uniform W4, original coarse GCQ, random, VQA-driven, and a clearly labeled MABA-style additive allocator — all 17 arms built and frozen (`controls_full.json`, `comparison_plan_full.json`); evaluation queued as 7226823 + 7226967. The first controls build omitted the predeclared coarse control and was superseded score-blind before any state was scored.
 - [x] Cite MABA (CVPR Findings 2026) and narrow novelty to grounding-conditioned, coordinate-specific protection and object-scale/held-out grounding evaluation
 
 ### Recovery training — implemented; corrected evaluation running
@@ -71,7 +127,58 @@ hurting general capability.
 ### Explicitly deferred unless a core gate fails
 - [ ] Grounding-aware calibration pilot only if the upgraded allocator still recovers <75% of the W4 loss
 - [ ] Resolution/upscaling pilot only on disjoint development images if the BF16 fine-object baseline remains weak; apply the frozen setting equally to all models and report token cost
-- [ ] Second model, packed-kernel latency, broad VQA suites, tiling, and multi-sample decoding remain out of the main study until the single-model causal result is complete
+- [x] SUPERSEDED 2026-08-19 by the updated workshop plan: the second model is now a must-have (see the LFM2.5-VL-450M section below). Packed-kernel latency, broad VQA suites, tiling, and multi-sample decoding remain deferred.
+
+
+## Second model — LFM2.5-VL-450M (promoted to must-have 2026-08-19)
+
+Cross-family replication demanded by the updated plan: does capability-targeted
+restoration survive a different architecture, tokenizer, and training recipe?
+
+### Verified facts (checked 2026-08-19, not assumed)
+- [x] `LiquidAI/LFM2.5-VL-450M` exists (sha `fc6221ca…`); `LFM2-VL-450M` and `LFM2.5-VL-3B` also resolve
+- [x] transformers 5.15.0 supports it natively (`lfm2_vl`, `Lfm2VlForConditionalGeneration`) — no trust_remote_code
+- [x] **Grounding gate PASSED**: 448.7M params, 8/8 parsed and 8/8 correct at IoU>=0.5 on real
+      RefCOCO expressions at BF16, mean IoU ~0.76. Equivalent to Qwen's Week-0b gate.
+- [x] Box format differs from Qwen: `{"label": ..., "bbox": [x1,y1,x2,y2]}` **normalized to [0,1]**,
+      not `bbox_2d` in 0..1000. The model-card detection prompt beat a REC-style variant.
+      `eval_rec.py` as written would score 0% parse rate on LFM.
+- [x] **Hybrid architecture**: 16 text layers of which only 6 carry attention (layers 2,5,8,10,12,14);
+      the other 10 are short-convolution blocks. Hidden 1024. Vision tower = SigLIP2, 12 layers.
+- [x] Candidate inventory: 92 LM linears = 6x(q,k,v) + 16x out_proj + 10x conv.in_proj + 16x(w1,w2,w3).
+      Roughly half of Qwen's 196, so profiling is about half the cost.
+
+### Why the hybrid architecture sharpens the paper
+Qwen's result was "grounding concentrates in attention k/v projections." LFM has only 6
+attention layers. If grounding concentrates there again, the finding is about what attention
+does rather than about Qwen's stack. If it lands in the conv blocks or MLPs instead, that is a
+real and reportable qualification. Either outcome is publishable; state the prediction before running.
+
+### Port work required (LFM needs its OWN frozen protocol, not an edit to Qwen's)
+- [ ] Model-specific prompt/parser/coordinate scaling in the REC harness
+- [ ] Quantizer targeting for LFM module names (`conv.in_proj`/`conv.out_proj`, `feed_forward.w1/w2/w3`);
+      decide and pre-register whether conv blocks are quantized and whether they are promotion-eligible
+      (they are 10 of 16 layers, so this materially changes the candidate space)
+- [ ] Own GPTQ candidate bank over the 92 projections
+- [ ] Own frozen launch protocol, profiling set, shortlist, allocation, and matched-memory controls
+- [ ] Reproduce the core W4 -> GCQ recovery pattern and report it beside Qwen
+
+### Scope discipline
+The updated plan lists LFM2.5-VL-3B as optional/appendix only. Do not start it until the
+450M replication is complete and the Qwen confirmation set is closed.
+
+## Updated-plan items not yet tracked elsewhere
+
+- [ ] E5 candidate-box diagnostic (strongly recommended): give the model candidate boxes and ask it
+      to select the referred one, separating language-to-region association failure from numeric
+      coordinate-generation failure
+- [ ] E6 systems result (strongly recommended): report actual weight memory and end-to-end latency,
+      not only average bits; optionally compare against attaching an external detector
+- [ ] Add the S2.1 edge-deployment motivation to the paper (GUI/computer-use agents, embodied/robotic
+      spatial correspondence, wearables) with the explicit scope boundary that native VLM grounding is
+      not universally required
+- [ ] Add new references from the updated plan: GUI-Actor (arXiv:2506.03143), RoboGround
+      (arXiv:2504.21530), MosaicThinker on-device spatial reasoning (arXiv:2602.07082)
 
 ## Scoping & story
 - [x] Story locked: blind spot → warning sign → measure the gap → one training-free fix
