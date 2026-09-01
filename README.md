@@ -146,6 +146,8 @@ source env.sh
 (cd paper && $PYT make_figure1.py && pdflatex main.tex && pdflatex main.tex)             # figures/, main.pdf
 ```
 
+Figures are set in Calibri via `paper/figstyle.py`; on machines without Calibri it uses the metric-compatible Carlito vendored in `paper/fonts/` (OFL). `paper/figures/headline_panels/` holds each headline example as a standalone image with its boxes and the exact prompt (`prompts.md`).
+
 **Tests** (CPU only, ~1.5 min): `cd qwen && $PYT -m pytest -q`.
 
 ## Notes on the numbers
