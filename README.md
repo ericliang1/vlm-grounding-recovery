@@ -14,9 +14,9 @@ projections with the largest measured recovery. Controls that spend the identica
 bytes guided by VQA answer tokens or by modality-balanced reconstruction recover
 less.
 
-<p align="center"><img src="paper/figures/fig_headline_donut.png" width="640" alt="One image, three tasks: VQA and POPE answers are unchanged by 4-bit quantization, the REC box drifts, GPR restores it"></p>
+<p align="center"><img src="paper/figures/fig_headline.png" width="720" alt="Held-out RefCOCO examples: ground truth (green, dotted), uniform-W4 box (red), GPR box (blue)"></p>
 
-*One held-out RefCOCO image through the three Qwen3-VL-2B checkpoints. The VQA-style and POPE-style answers are identical at BF16, uniform W4 and GPR; only the box moves under W4, and GPR puts it back. Boxes are the frozen evaluation decodes; the questions are single-image re-queries with the harness prompts (`paper/one_image_three_tasks.py`, `paper/make_headline.py`).*
+*Held-out RefCOCO examples decoded by the Qwen3-VL-2B arms: ground truth (green, dotted), uniform W4 (red), GPR (blue). Under W4 the box lands on a different object (carrot, ketchup) or drifts across neighbours (middle guy, elephants); GPR restores it at +15 MiB. Boxes are the frozen evaluation decodes (`paper/figures/headline_examples.json`, rendered by `paper/make_headline.py`).*
 
 <p align="center"><img src="paper/figures/fig1_recovery.png" width="420" alt="Grounding recovery at matched memory"></p>
 
