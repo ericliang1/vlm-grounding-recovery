@@ -1,0 +1,34 @@
+#!/bin/bash -l
+set -euo pipefail
+
+source /usr4/spclpgm/eric1/GCQ/code/env.sh
+ANA=/usr4/spclpgm/eric1/GCQ/analysis
+ROOT=$GCQ_RUNS/lfm1p6_blackwell/reconstruction_profile
+MANIFEST=$GCQ_RUNS/gcq_upgrade/data/gcq_vqa_control_train_512.json
+INVENTORY=$ANA/out/lfm1p6_candidate_inventory.json
+mkdir -p "$ROOT"
+
+run_slice() {
+  local gpu=$1 modules=$2 label=$3
+  local out=$ROOT/$label.json
+  if [ -f "$out" ]; then return; fi
+  CUDA_VISIBLE_DEVICES=$gpu "$PYT" "$ANA/profile_lfm_reconstruction.py" profile \
+    --inventory "$INVENTORY" --manifest "$MANIFEST" --modules "$modules" \
+    --device cuda:0 --batch 4 --limit 512 --chunk-tokens 128 --out "$out"
+}
+
+run_slice 0 0:46 slice_0_46 > "$ROOT/gpu0.log" 2>&1 & p0=$!
+run_slice 1 46:92 slice_46_92 > "$ROOT/gpu1.log" 2>&1 & p1=$!
+status=0
+wait "$p0" || status=1
+wait "$p1" || status=1
+if [ "$status" -ne 0 ]; then
+  echo "LFM-1.6B reconstruction profiling failed; inspect $ROOT/gpu*.log" >&2
+  exit "$status"
+fi
+if [ ! -f "$ROOT/merged.json" ]; then
+  "$PYT" "$ANA/profile_lfm_reconstruction.py" merge \
+    --inventory "$INVENTORY" --slice "$ROOT/slice_0_46.json" \
+    --slice "$ROOT/slice_46_92.json" --out "$ROOT/merged.json"
+fi
+echo "[$(date -Is)] LFM-1.6B MABA AND RECONSTRUCTION PROFILES DONE" | tee "$ROOT/COMPLETE"

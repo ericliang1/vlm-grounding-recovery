@@ -12,8 +12,9 @@
 
 # Decode and score the frozen comparison plan (GCQ primary/secondary plus every
 # matched-memory control) on the same training-only decode manifest used by the
-# beam. Shares the beam decode cache, so states already decoded during the beam
-# (the all-W4 anchor and the GCQ primary) are revalidated rather than recomputed.
+# beam. Writes to its own decode directory: a cached beam decode records the
+# beam plan's hash in its provenance, and the immutable-cache validator rejects
+# those rows under a different plan, so the two overlapping states are redecoded.
 
 set -euo pipefail
 source /usr4/spclpgm/eric1/GCQ/code/env.sh
@@ -40,14 +41,14 @@ for S in $(seq 0 $((NGPU - 1))); do
     --decode-manifest "$UP/data/gcq_profile_decode_train_512.json" \
     --protocol-context "$UP/gcq_upgrade.launch_frozen.json" \
     --image-root "$GCQ_DATA/images/train2014" \
-    --out-dir "$UP/beam_decodes" --device "cuda:$S" \
+    --out-dir "$UP/comparison_decodes" --device "cuda:$S" \
     > "$LOGS/cmp_s${S}.job${JOB}.log" 2>&1 &
 done
 wait
 echo "[cmp] all $NGPU shards finished"
 
 "$PYT" score_gcq_plan.py --plan "$PLAN" \
-  --results-dir "$UP/beam_decodes" \
+  --results-dir "$UP/comparison_decodes" \
   --manifest "$UP/data/gcq_profile_decode_train_512.json" \
   --context-sha256 "$CTX" --out "$UP/comparison_scores_full.json"
 

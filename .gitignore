@@ -1,6 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# OS
+.DS_Store
+
+# LaTeX build products (tracked figure assets live in paper/figures/)
 paper/*.aux
 paper/*.log
 paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
 paper/*.pdf
-**/__pycache__/
-*.py[cod]
+docs/*.aux
+docs/*.log
+docs/*.out
+texput.log
