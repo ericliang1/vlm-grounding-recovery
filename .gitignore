@@ -10,24 +10,5 @@ __pycache__/
 .vscode/
 .idea/
 
-# LaTeX build products and generated figure PDFs (make figures / make paper)
-paper/figures/
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.toc
-paper/*.bbl
-paper/*.blg
-paper/*.fls
-paper/*.fdb_latexmk
-paper/*.synctex.gz
-paper/*.pdf
-docs/*.aux
-docs/*.log
-docs/*.out
-docs/*.toc
-docs/*.pdf
-texput.log
-
 # Experiment outputs live under $GCQ_RUNS, never in the tree
 runs/

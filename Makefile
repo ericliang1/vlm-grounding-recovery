@@ -7,31 +7,21 @@ PY     = PYTHONPATH=$(CURDIR):$(CURDIR)/experiments/qwen$${PYTHONPATH:+:$$PYTHON
 IMAGE ?= gpr
 STORE ?= $(GCQ_STORE)
 
-.PHONY: help test figures headline paper tables submit build run clean
+.PHONY: help test tables submit build run clean
 
 help:            ## list targets
-	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-9s %s\n", $$1, $$2}'
+	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
 
-test:            ## CPU test suite of the frozen Qwen implementation (~1.5 min)
+test:            ## CPU test suite of the frozen Qwen implementation (~1 min, no data needed)
 	$(PY) -m pytest -q experiments/tests
 
-figures:         ## Figure 1 at both LFM budgets -> paper/figures/*.pdf and img/*.png
-	$(PY) tools/make_figure1.py
-	$(PY) tools/make_figure1.py --lfm-budget 11 --name fig1_recovery_11mib
-
-headline:        ## headline figure + per-example panels (needs COCO train2014 images under $$GCQ_DATA)
-	$(PY) tools/make_headline.py
-
-paper: figures   ## compile paper/main.pdf
-	cd paper && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
-
-tables:          ## rebuild results/qwen and results/lfm tables from the run store ($$GCQ_RUNS)
-	$(PY) tools/reparse_pass.py && $(PY) tools/make_tables.py && $(PY) tools/master_table_full.py
-	$(PY) tools/summarize_lfm1p6_extended.py && $(PY) tools/summarize_lfm1p6_11mib.py
-
-# GPU stages are SGE job scripts, e.g.  make submit job=qwen/batch_gcq_beam_loop
+# GPU stages are SGE job scripts, e.g.  make submit job=qwen/run_gcq_beam_loop
 submit:          ## qsub scripts/$(job).sh
 	qsub scripts/$(job).sh
+
+tables:          ## rebuild results/qwen and results/lfm from the run store ($$GCQ_RUNS)
+	$(PY) tools/qwen/reparse_pass.py && $(PY) tools/qwen/make_tables.py && $(PY) tools/qwen/master_table_full.py
+	$(PY) tools/lfm/summarize_lfm1p6_extended.py && $(PY) tools/lfm/summarize_lfm1p6_11mib.py
 
 build:           ## docker image with the pinned environment
 	docker build -t $(IMAGE) .
@@ -40,7 +30,6 @@ build:           ## docker image with the pinned environment
 run:             ## interactive shell in the container
 	docker run -it --gpus all --rm -v .:/app -v $(STORE):/store --shm-size=24g $(IMAGE) /bin/bash
 
-clean:           ## remove LaTeX build products, generated figure PDFs and caches
-	rm -rf paper/figures paper/*.aux paper/*.log paper/*.out paper/*.pdf docs/*.aux docs/*.log docs/*.out docs/*.pdf
+clean:           ## remove Python caches
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
 	rm -rf .pytest_cache

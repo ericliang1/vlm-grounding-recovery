@@ -1,6 +1,6 @@
 """Put the repository root and the frozen Qwen implementation on sys.path.
 
-Tests import ``tools`` as a package (``from tools import boxparse``) and the frozen
+Tests import ``tools`` as a package (``from tools.qwen import boxparse``) and the frozen
 implementation files in experiments/qwen by bare module name, exactly as those
 files import each other.  This mirrors what env.sh and the Makefile do with
 PYTHONPATH, so ``python -m pytest -q experiments/tests`` (or ``make test``) works

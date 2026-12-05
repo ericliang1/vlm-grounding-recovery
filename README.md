@@ -1,12 +1,8 @@
 # GPR: Grounding-Preserving Recovery
 
-Official implementation of **GPR: Grounding Preserving Recovery for Quantized Vision-Language Models in Edge Deployments** (under review, NeurIPS 2026 format). The paper source is [`paper/main.tex`](paper/main.tex).
+Code, frozen manifests and result tables for **GPR: Grounding Preserving Recovery for Quantized Vision-Language Models in Edge Deployments** (under review, NeurIPS 2026 format).
 
-<p align="center"><img src="img/fig_headline.png" width="720" alt="Held-out RefCOCO examples: ground truth (green, dotted), uniform-W4 box (red), GPR box (blue)"></p>
-
-*Figure 1: Held-out RefCOCO examples decoded by the Qwen3-VL-2B arms: ground truth (green, dotted), uniform W4 (red), GPR (blue). Under W4 the box lands on a different object (carrot, ketchup) or drifts across neighbours (middle guy, elephants); GPR restores it at +15 MiB. Boxes are the frozen evaluation decodes (`results/qwen/headline_examples.json`, rendered by `tools/make_headline.py`).*
-
-Quantizing a VLM from BF16 to 4-bit weights barely moves VQAv2 or POPE, but it costs 10.7 REC@0.5 points on RefCOCO for Qwen3-VL-2B and 5.5–6.0 points for LFM2.5-VL-1.6B. GPR repairs that loss **after** quantization, without training, adapters or architecture changes: it restores individual decoder projections from W4 to W8 one at a time, measures how much closer the model's *coordinate-token* distribution moves to the BF16 model's, and spends an exact byte budget on the projections with the largest measured recovery. Controls that spend the identical bytes guided by VQA answer tokens or by modality-balanced reconstruction recover less.
+Quantizing a VLM from BF16 to 4-bit weights barely moves VQAv2 or POPE, but it costs 10.7 REC@0.5 points on RefCOCO for Qwen3-VL-2B and 5.5–6.0 points for LFM2.5-VL-1.6B. GPR repairs that loss after quantization, without training: it restores individual decoder projections from W4 to W8 one at a time, measures how much closer the model's coordinate-token distribution moves to the BF16 model's, and spends an exact byte budget on the projections with the largest measured recovery. Matched-memory controls guided by VQA answer tokens or by modality-balanced reconstruction recover less.
 
 ## Environment
 
@@ -18,94 +14,76 @@ Exact versions are pinned in [`requirements.txt`](requirements.txt). The results
 
 ## How to run
 
-1.  **Build container**
+1.  **Set up the environment**
     ```bash
-    make build
+    source env.sh              # BU SCC
+    make build && make run STORE=/path/to/store   # or Docker: tree at /app, data/run store at /store
     ```
-2.  **Execute container** (mounts the tree at `/app` and the data/run store at `/store`)
-    ```bash
-    make run STORE=/path/to/store
-    ```
-3.  **Run the CPU test suite** (~1.5 min, no data needed)
+2.  **Run the CPU test suite** (~1 min, no data needed)
     ```bash
     make test
     ```
-4.  **Submit a GPU stage** (SGE drivers, in the order given in [`docs/qwen_pipeline.md`](docs/qwen_pipeline.md) and [`docs/lfm_pipeline.md`](docs/lfm_pipeline.md))
+3.  **Reproduce a pipeline.** Follow [`docs/qwen_pipeline.md`](docs/qwen_pipeline.md) (every Qwen command, in order) or submit the SGE drivers in the order given there and in [`docs/lfm_pipeline.md`](docs/lfm_pipeline.md); each driver is resume-safe and asserts its expected GPUs.
     ```bash
-    make submit job=qwen/batch_gcq_beam_loop
+    make submit job=qwen/run_gcq_beam_loop
     make submit job=lfm/run_lfm1p6_allocations_blackwell
     ```
-5.  **Rebuild tables, figures and the paper**
+4.  **Rebuild the result tables from the run store**
     ```bash
-    make tables       # results/qwen/, results/lfm/   (needs the run store, $GCQ_RUNS)
-    make figures      # paper/figures/fig1_recovery*.pdf + img/fig1_recovery*.png (data-free)
-    make headline     # img/fig_headline.png + img/headline_panels/ (needs the COCO images)
-    make paper        # paper/main.pdf
+    make tables                # results/qwen/, results/lfm/   (needs $GCQ_RUNS)
     ```
 
-## Repo Structure
+## Repo structure
+
+Every tree is split the same way: `qwen/` for Qwen3-VL-2B, `lfm/` for LFM2.5-VL-1.6B.
 
 * `/configs` → frozen experiment contracts: `qwen/` (score-blind protocol, GPTQ packing spec), `lfm/` (92-projection decoder inventory)
 * `/data` → frozen manifests in `subsets/` (probe 512, held-out eval 1k, VQAv2 5k, RefCOCO testA/testB) and the COCO image fetcher
-* `/experiments` → `qwen/` Qwen3-VL-2B pipeline (GPTQ bank → probe → beam → controls → eval); `lfm/` LFM2.5-VL-1.6B pipeline (RTN → probe → exact-cost allocation → controls → eval); `diagnostics/` candidate-bank and W4-anchor audits; `tests/` CPU test suite
-* `/scripts` → SGE drivers for the GPU stages (`qwen/`, `lfm/`, `diagnostics/`)
-* `/tools` → parsing, re-scoring and tables (`boxparse.py`, `reparse_pass.py`, `make_tables.py`, `master_table_full.py`, `audit_gcq_memory.py`, `summarize_lfm1p6_*.py`) and figures (`figstyle.py`, `make_figure1.py`, `make_headline.py`)
-* `/results` → paper-facing tables (`tables.md`, `allocations.md`) and the raw per-model outputs they are built from
-* `/paper` → `main.tex` (matches the submitted PDF), NeurIPS style files, vendored figure fonts; `figures/` is generated by `make figures`
-* `/docs` → runbooks (`qwen_pipeline.md`, `lfm_pipeline.md`) and the long-form method explainer
-* `/img` → README figures and the headline panels with their exact prompts
+* `/experiments` → `qwen/` pipeline (GPTQ bank → coordinate-token probe → beam → matched controls → eval); `lfm/` pipeline (RTN → probe → exact-cost allocation → controls → eval); `diagnostics/` candidate-bank and W4-anchor audits; `tests/` CPU test suite
+* `/scripts` → SGE drivers for the GPU stages (`qwen/`, `lfm/`, `diagnostics/`), all named `run_*.sh`
+* `/tools` → post-processing: `qwen/` (format-tolerant re-scoring, tables, exact-byte memory audit), `lfm/` (profile and result summaries)
+* `/results` → paper-facing `tables.md` and `allocations.md`; raw per-arm CSV/JSON and audit notes under `qwen/` and `lfm/`
+* `/docs` → runbooks: `qwen_pipeline.md`, `lfm_pipeline.md`
 
 **Frozen implementation.** GPR was developed under the working name **GCQ**; code, protocol files, result labels and run directories keep the `gcq_` prefix. The Qwen campaign's launch protocol (`$GCQ_RUNS/gcq_upgrade/gcq_upgrade.launch_frozen.json`) hash-binds the files in `experiments/qwen/` by name and content, and the GPU workers refuse to run if a bound file changed. Those files are byte-identical to the ones that produced the paper's numbers and must not be edited or renamed. They import each other by bare module name, which is why `env.sh`, the `Makefile` and `experiments/tests/conftest.py` put `experiments/qwen/` on `PYTHONPATH` next to the repository root. The protocol JSON lives in `configs/qwen/`, so pass `--protocol` / `--design` explicitly (the runbook does). Everything outside that directory is ordinary code.
 
 <details>
-<summary>Qwen3-VL-2B files by stage (<code>experiments/qwen/</code>)</summary>
+<summary>Qwen3-VL-2B files by stage</summary>
 
 | stage | files |
 |---|---|
-| shared | `quant_utils.py`, `gcq_patches.py`, `recovery_utils.py` (model id/revision, IoU thresholds, coordinate-token spans), `gptq_own.py`, `gptq_candidates.py`; `configs/qwen/gptq_packing_spec.json` |
-| frozen data | `build_subsets.py` (probe/eval/VQA manifests), `extract_gcq_profile_candidates.py` + `build_gcq_profile_data.py` (512 proxy + 512 decode training sets, image-disjoint), `build_gcq_vqa_control_data.py` (+ `build_vqa_replay_data.py`) (VQAv2-train control probe), `build_gptq_calibration.py` (128×512 WikiText calibration) |
+| shared | `experiments/qwen/quant_utils.py`, `gcq_patches.py`, `recovery_utils.py` (model id/revision, IoU thresholds, coordinate-token spans), `gptq_own.py`, `gptq_candidates.py`; `configs/qwen/gptq_packing_spec.json` |
+| frozen data | `build_subsets.py` (probe/eval/VQA manifests), `extract_gcq_profile_candidates.py` + `build_gcq_profile_data.py` (512 proxy + 512 decode training sets, image-disjoint), `build_gcq_vqa_control_data.py` (+ `build_vqa_replay_data.py`) (VQAv2-train control probe), `build_gptq_calibration.py` (128×512 WikiText calibration); `data/fetch_coco_images.py` |
 | candidate bank | `build_gptq_projection_bank.py` — matched W4/W8 GPTQ candidates for all 196 decoder projections from one Hessian each |
 | protocol | `configs/qwen/gcq_upgrade_protocol.json` (score-blind design), `freeze_gcq_upgrade.py` (hash-binds data, bank and implementation) |
 | probe | `profile_gcq_projections.py` (coordinate-token KL per projection), `gcq_profile_metrics.py` (shortlist) |
 | selection | `allocate_gcq_beam.py` (resumable width-4 beam), `eval_gcq_plan.py` (decode a plan), `score_gcq_plan.py` |
 | controls | `profile_gcq_control_scores.py` (VQA-guided + MABA-style scores), `build_gcq_controls.py`, `build_gcq_comparison_plan.py` |
 | evaluation | `materialize_gcq_checkpoint.py`, `eval_rec.py`, `eval_vqa.py` (VQAv2 + POPE), `bootstrap_rec.py` (paired image-clustered CIs) |
-| re-scoring & tables | `tools/boxparse.py` + `tools/reparse_pass.py` (format-tolerant re-score of the frozen decodes → `results/qwen/arms.csv`), `tools/make_tables.py`, `tools/master_table_full.py`, `tools/audit_gcq_memory.py` (exact bytes per arm) |
-| drivers | `scripts/qwen/batch_gcq_beam_loop.sh`, `batch_gcq_control_scores.sh`, `batch_gcq_comparison.sh`, `batch_gcq_devcheck.sh` (held-out REC per arm), `batch_gcq_vqapope.sh` |
+| re-scoring & tables | `tools/qwen/boxparse.py` + `reparse_pass.py` (format-tolerant re-score of the frozen decodes → `results/qwen/arms.csv`), `make_tables.py`, `master_table_full.py`, `audit_gcq_memory.py` (exact bytes per arm) |
+| drivers | `scripts/qwen/run_gcq_beam_loop.sh`, `run_gcq_control_scores.sh`, `run_gcq_comparison.sh`, `run_gcq_devcheck.sh` (held-out REC per arm), `run_gcq_vqapope.sh`; audits in `scripts/diagnostics/` |
 
 The Qwen numbers in the paper are the `gcq_primary` (13 attention projections, exactly 15,728,640 added bytes), `vqa_driven`, `maba_style_additive` and `all_w4` arms of the frozen comparison plan, scored with the format-tolerant parser (`results/qwen/rescoring_pass.md` explains why and gives the strict-parser numbers alongside).
 
 </details>
 
 <details>
-<summary>LFM2.5-VL-1.6B files by stage (<code>experiments/lfm/</code>)</summary>
+<summary>LFM2.5-VL-1.6B files by stage</summary>
 
 | stage | files |
 |---|---|
-| harness | `lfm_eval.py` (REC / VQAv2 / POPE with in-place RTN and W8 promotion), `lfm_modules.py` (decoder inventory → `configs/lfm/lfm1p6_candidate_inventory.json`) |
-| probe | `lfm_profile_rtn.py` (coordinate-token and VQA answer-token KL for all 92 projections), `tools/summarize_lfm_profiles.py` |
+| harness | `experiments/lfm/lfm_eval.py` (REC / VQAv2 / POPE with in-place RTN and W8 promotion), `lfm_modules.py` (decoder inventory → `configs/lfm/lfm1p6_candidate_inventory.json`) |
+| probe | `lfm_profile_rtn.py` (coordinate-token and VQA answer-token KL for all 92 projections), `tools/lfm/summarize_lfm_profiles.py` |
 | selection & controls | `build_lfm_allocations.py` (exact-cost GPR, VQA-guided, all-attention, 10 random), `profile_lfm_reconstruction.py` + `build_lfm1p6_reconstruction_controls.py` (MABA-style, weight-reconstruction) |
 | decoded rerank (did not beat the additive allocation) | `build_lfm_decoded_probe_plans.py`, `split_lfm_decoded_probe.py`, `build_lfm1p6_decoded_allocation.py`, `build_lfm1p6_decoded_search.py`, `select_lfm1p6_decoded_search.py` |
-| tables | `tools/summarize_lfm1p6_results.py`, `tools/summarize_lfm1p6_extended.py` → `results/lfm/lfm1p6_tables.md`; `tools/summarize_lfm1p6_refcoco_full.py`; `tools/summarize_lfm1p6_11mib.py` |
-| drivers, in order (`scripts/lfm/`) | `run_lfm1p6_rtn_blackwell.sh` / `run_lfm1p6_official_rec_blackwell.sh` (BF16/W8/W4/W3 curve) → `run_lfm1p6_profiles_blackwell.sh` → `run_lfm1p6_allocations_blackwell.sh` + `run_lfm1p6_constraints_blackwell.sh` (30 MiB arms) → `finish_lfm1p6_core_blackwell.sh` (decoded probe/search, MABA and reconstruction controls, `run_lfm1p6_remaining_eval_blackwell.sh`) → `run_lfm1p6_refcoco_full_blackwell.sh` (testA/testB transfer) → `run_lfm1p6_11mib_v100.sh`, `run_lfm1p6_11mib_v100_anchors.sh`, `run_lfm1p6_11mib_l40s.sh` (11 MiB arms) → `run_final_bf16_vqa_pope_*.sh` |
+| tables | `tools/lfm/summarize_lfm1p6_results.py`, `summarize_lfm1p6_extended.py` → `results/lfm/lfm1p6_tables.md`; `summarize_lfm1p6_refcoco_full.py`; `summarize_lfm1p6_11mib.py` |
+| drivers, in order (`scripts/lfm/`) | `run_lfm1p6_rtn_blackwell.sh` / `run_lfm1p6_official_rec_blackwell.sh` (BF16/W8/W4/W3 curve) → `run_lfm1p6_profiles_blackwell.sh` → `run_lfm1p6_allocations_blackwell.sh` + `run_lfm1p6_constraints_blackwell.sh` (30 MiB arms) → `run_lfm1p6_finish_core_blackwell.sh` (decoded probe/search, MABA and reconstruction controls, `run_lfm1p6_remaining_eval_blackwell.sh`) → `run_lfm1p6_refcoco_full_blackwell.sh` (testA/testB transfer) → `run_lfm1p6_11mib_v100.sh`, `run_lfm1p6_11mib_v100_anchors.sh`, `run_lfm1p6_11mib_l40s.sh` (11 MiB arms) → `run_final_bf16_vqa_pope_*.sh` |
 
 </details>
 
-## Method
+## Results
 
-* **Deployment point.** `q4` is the uniformly quantized decoder (group-128, symmetric; GPTQ for Qwen, RTN for LFM). Vision tower, connector, embeddings and `lm_head` are never touched. For a projection `m`, `q4,m↑8` is `q4` with only `m` swapped to its W8 tensor built from the same BF16 weight; the cost `c_m` is the exact packed byte difference.
-* **Coordinate-token probe.** On a training-only probe set, teacher-force the ground-truth box and, at the four coordinate positions, take `KL(p_BF16 ‖ p_q)`. The score of `m` is `s_m = D(q4) − D(q4,m↑8)`.
-* **Exact-budget selection.** Choose `S` with `Σ c_m = B` exactly. LFM: maximise `Σ s_m` (exact-cost knapsack). Qwen: shortlist the top-24 by `s_m`, then a width-4 beam over decoded mean GIoU on a second, image-disjoint training set. Both selections are frozen before the held-out set is looked at.
-* **Matched controls.** Same procedure and same `B`, only the signal changes: *VQA-guided* uses answer-token KL on a VQAv2-train probe; *MABA-style* uses equal-weight image/text-token reconstruction repair of each projection's output.
-* **Evaluation.** Free decoding, IoU ≥ 0.5 (REC@0.5) and mean GIoU; native box schema plus unambiguous key/type variants accepted, unparsable outputs count as wrong. VQAv2 and POPE must stay within 1.5 points of uniform W4.
-
----
-
-## Experimental Results
-
-### Grounding recovery at matched memory
-
-<p align="center"><img src="img/fig1_recovery.png" width="420" alt="Recovery of the W4 grounding loss at matched memory"></p>
+Held-out 1,000-example RefCOCO validation set (132 images, image-disjoint from every probe), VQAv2 5,000 questions with official scoring, POPE 9,000 questions.
 
 | Model | Allocation | Memory (MiB) | REC@0.5 | GIoU | VQAv2 | POPE |
 |---|---|---:|---:|---:|---:|---:|
@@ -120,23 +98,15 @@ The Qwen numbers in the paper are the `gcq_primary` (13 attention projections, e
 |  | VQA-guided | 505 | 41.1 | 0.307 | 81.20 | 88.43 |
 |  | MABA-style | 505 | 40.1 | 0.309 | 81.22 | 88.30 |
 
-Held-out 1,000-example RefCOCO validation set (132 images, image-disjoint from every probe), VQAv2 5,000 questions with official scoring, POPE 9,000 questions. Recovery of the W4 loss: Qwen 69.2% vs 56.1% (VQA-guided) / 58.9% (MABA-style) at +15 MiB; LFM 30.9% vs 25.5% / 7.3% at +11 MiB, and 40.0% vs 35.0% / 15.0% at the larger +30 MiB budget. [`results/tables.md`](results/tables.md) has both LFM budgets and [`results/allocations.md`](results/allocations.md) lists the restored projections.
+Recovery of the W4 loss: Qwen 69.2% vs 56.1% (VQA-guided) / 58.9% (MABA-style) at +15 MiB; LFM 30.9% vs 25.5% / 7.3% at +11 MiB, and 40.0% vs 35.0% / 15.0% at the larger +30 MiB budget. [`results/tables.md`](results/tables.md) has both LFM budgets and says which one each paper number comes from; [`results/allocations.md`](results/allocations.md) lists the restored projections.
 
-### Notes on the numbers
-
-* Two LFM budgets were run. The paper's Table 1 uses the model-normalised 11 MiB budget (same +2.2% relative premium as Qwen); the abstract, Section 4 and Figure 1 of the submitted PDF quote the 30 MiB run (40.0% recovery). Both are documented in `results/tables.md`, and `paper/main.tex` marks every affected line with `% CHECK:`. `img/fig1_recovery_11mib.png` is the figure that matches Table 1.
-* For the 11 MiB LFM result, promoted arms and the W4 anchor were evaluated on V100s while the BF16 ceiling comes from an L40S run; raw gains over W4 are same-hardware.
-* The Qwen W4 anchor is the candidate bank's own uniform-W4 composition (78.3 REC format-tolerant, 70.9 strict). `results/qwen/bank_audit_findings.md` documents the audit of that anchor.
+**Notes.** The paper's Table 1 uses the model-normalised 11 MiB LFM budget (same +2.2% relative premium as Qwen) while its abstract and Section 4 quote the 30 MiB run; both are in `results/tables.md`. For the 11 MiB result the promoted arms and the W4 anchor were evaluated on V100s and the BF16 ceiling on an L40S, so raw gains over W4 are the same-hardware comparison. The Qwen W4 anchor is the candidate bank's own uniform-W4 composition (78.3 REC format-tolerant, 70.9 strict); `results/qwen/bank_audit_findings.md` documents its audit.
 
 ## Reproducing
 
 **Data.** RefCOCO/+/g from the `jxu124/refcoco*` Hugging Face datasets at the revisions pinned in `docs/qwen_pipeline.md`; COCO train2014/val2014 images fetched by `data/fetch_coco_images.py` from the manifests; VQAv2 v2 question/annotation zips under `$GCQ_DATA/vqa/`; POPE's three official files under `$GCQ_DATA/pope/`; WikiText-2 (pinned revision) for GPTQ calibration. Models are pinned by revision: `Qwen/Qwen3-VL-2B-Instruct@89644892…` and `LiquidAI/LFM2.5-VL-1.6B@919fde3d…`.
 
-**Pipelines.** The drivers in `scripts/` are SGE job scripts written for the BU SCC. Each one `source`s `env.sh` by absolute path and takes every other location from `$GPR_ROOT`, `$GCQ_DATA` and `$GCQ_RUNS`, so for another machine edit `env.sh` and that one `source` line. Each driver is resume-safe and asserts its expected GPUs.
-
-**Fonts.** `tools/figstyle.py` renders the recovery chart in Arial and the headline figure in Calibri; on machines without those fonts it uses the metric-compatible open clones vendored in `paper/fonts/` (Liberation Sans, Carlito; OFL).
-
----
+**Drivers.** The scripts in `scripts/` are SGE job scripts written for the BU SCC. Each one `source`s `env.sh` by absolute path and takes every other location from `$GPR_ROOT`, `$GCQ_DATA` and `$GCQ_RUNS`, so for another machine edit `env.sh` and that one `source` line.
 
 ## Citation
 
@@ -151,4 +121,4 @@ Held-out 1,000-example RefCOCO validation set (132 images, image-disjoint from e
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). The vendored fonts in `paper/fonts/` keep their own licenses (OFL).
+MIT — see [`LICENSE`](LICENSE).

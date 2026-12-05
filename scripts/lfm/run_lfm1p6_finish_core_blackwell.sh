@@ -47,5 +47,5 @@ if [ ! -f "$BASE/reconstruction_controls/maba_style.json" ]; then
 fi
 
 bash "$GPR_ROOT/scripts/lfm/run_lfm1p6_remaining_eval_blackwell.sh"
-"$PYT" $GPR_ROOT/tools/summarize_lfm1p6_extended.py
+"$PYT" $GPR_ROOT/tools/lfm/summarize_lfm1p6_extended.py
 echo "[$(date -Is)] ALL CORE LFM-1.6B REMAINING EXPERIMENTS DONE" | tee "$BASE/CORE_EXTENDED_COMPLETE"

@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-from tools import boxparse
+from tools.qwen import boxparse
 
 
 # --- observed forms, verbatim from /projectnb/.../runs/*_rec1k.rec.jsonl -----

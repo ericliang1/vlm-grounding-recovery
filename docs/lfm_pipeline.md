@@ -6,7 +6,7 @@ This is the authoritative execution checklist for the LFM cross-family
 replication. It replaces the 450M campaign as the workshop target; the
 superseded 450M pilot is no longer in the tree (git history before commit
 `ed12ce9`) and must not be mixed into the 1.6B tables. Code: `experiments/lfm/`,
-drivers: `scripts/lfm/`, tables: `tools/summarize_lfm1p6_*.py` -> `results/lfm/`.
+drivers: `scripts/lfm/`, tables: `tools/lfm/summarize_lfm1p6_*.py` -> `results/lfm/`.
 
 ## Frozen scope
 

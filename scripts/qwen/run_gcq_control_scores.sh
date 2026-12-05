@@ -14,7 +14,7 @@
 # VQA-driven and MABA-style control scores for the frozen top-24 shortlist.
 # Independent of the beam search: it consumes only the frozen shortlist, the
 # frozen candidate bank, and the frozen VQAv2-train control manifest, so it can
-# run concurrently with batch_gcq_beam_loop.sh. Three tasks take disjoint
+# run concurrently with run_gcq_beam_loop.sh. Three tasks take disjoint
 # 8-module slices of the 24 shortlisted projections; the merge step in
 # GCQ_UPGRADE.md section 5 is run separately once all three finish.
 

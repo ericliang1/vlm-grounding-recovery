@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools import boxparse
+from tools.qwen import boxparse
 from recovery_utils import precise_iou_score
 
 RUNS = Path(os.environ.get("GCQ_RUNS", "/projectnb/rise-tower/eric1/GCQ/runs"))
