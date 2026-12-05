@@ -1,6 +1,6 @@
 # GPR: Grounding-Preserving Recovery for Quantized VLMs
 
-Official code for the paper: [GPR: Grounding Preserving Recovery for Quantized Vision-Language Models in Edge Deployments](https://openreview.net/forum?id=qcjddsfLU3)
+Official code for the paper: [GPR: Grounding Preserving Recovery for Quantized Vision-Language Models in Edge Deployments](https://openreview.net/forum?id=qcjddsfLU3) (NeurIPS 2026 Workshop, ODI).
 
 GPR restores a few decoder projections of a 4-bit VLM back to 8 bits, chosen by how much each one moves the model's coordinate-token distribution back toward the BF16 model, under an exact byte budget. No training.
 
@@ -75,9 +75,10 @@ The paper's tables are in `results/tables.md` (both LFM budgets) and `results/al
 
 ```
 @inproceedings{gpr2026,
-  title  = {GPR: Grounding Preserving Recovery for Quantized Vision-Language Models in Edge Deployments},
-  author = {},
-  year   = {2026},
-  url    = {https://openreview.net/forum?id=qcjddsfLU3}
+  title     = {GPR: Grounding Preserving Recovery for Quantized Vision-Language Models in Edge Deployments},
+  author    = {},
+  booktitle = {NeurIPS 2026 Workshop, ODI},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=qcjddsfLU3}
 }
 ```
