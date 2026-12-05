@@ -2,10 +2,10 @@
 set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-LFM=$GPR_ROOT/experiments/lfm
+LFM=$GCQ_ROOT/experiments/lfm
 BASE=$GCQ_RUNS/lfm1p6_blackwell
 DECODED=$BASE/decoded_probe
-INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
+INVENTORY=$GCQ_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
 LOG=$BASE/finish_remaining.log
 exec > >(tee -a "$LOG") 2>&1
 
@@ -29,7 +29,7 @@ if [ ! -f "$DECODED/search_plans/catalog.json" ]; then
     --seed-plan "$BASE/allocations/gcq_additive_pilot.json" \
     --out-dir "$DECODED/search_plans" --target-bytes 31457280
 fi
-bash "$GPR_ROOT/scripts/lfm/run_lfm1p6_decoded_search_blackwell.sh"
+bash "$GCQ_ROOT/scripts/lfm/run_lfm1p6_decoded_search_blackwell.sh"
 if [ ! -f "$BASE/allocations/gcq_decoded_interaction.json" ]; then
   "$PYT" "$LFM/select_lfm1p6_decoded_search.py" \
     --catalog "$DECODED/search_plans/catalog.json" \
@@ -38,7 +38,7 @@ if [ ! -f "$BASE/allocations/gcq_decoded_interaction.json" ]; then
     --out "$BASE/allocations/gcq_decoded_interaction.json"
 fi
 
-bash "$GPR_ROOT/scripts/lfm/run_lfm1p6_reconstruction_profiles_blackwell.sh"
+bash "$GCQ_ROOT/scripts/lfm/run_lfm1p6_reconstruction_profiles_blackwell.sh"
 if [ ! -f "$BASE/reconstruction_controls/maba_style.json" ]; then
   "$PYT" "$LFM/build_lfm1p6_reconstruction_controls.py" \
     --profile "$BASE/reconstruction_profile/merged.json" \
@@ -46,6 +46,6 @@ if [ ! -f "$BASE/reconstruction_controls/maba_style.json" ]; then
     --target-bytes 31457280
 fi
 
-bash "$GPR_ROOT/scripts/lfm/run_lfm1p6_remaining_eval_blackwell.sh"
-"$PYT" $GPR_ROOT/tools/lfm/summarize_lfm1p6_extended.py
+bash "$GCQ_ROOT/scripts/lfm/run_lfm1p6_remaining_eval_blackwell.sh"
+"$PYT" $GCQ_ROOT/tools/lfm/summarize_lfm1p6_extended.py
 echo "[$(date -Is)] ALL CORE LFM-1.6B REMAINING EXPERIMENTS DONE" | tee "$BASE/CORE_EXTENDED_COMPLETE"

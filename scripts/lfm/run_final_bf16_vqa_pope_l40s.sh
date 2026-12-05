@@ -3,7 +3,7 @@ set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
 
-ROOT=$GPR_ROOT
+ROOT=$GCQ_ROOT
 FINAL_OUT=/projectnb/rise-tower/eric1/GCQ/runs/final_bf16_l40s_20260826
 LOCAL_HF=${TMPDIR:?TMPDIR must point to the allocated node-local scratch}/gcq_bf16_hf_cache
 QWEN_MODEL=Qwen/Qwen3-VL-2B-Instruct

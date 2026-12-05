@@ -24,7 +24,7 @@
 
 set -euo pipefail
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-cd $GPR_ROOT/experiments/qwen
+cd $GCQ_ROOT/experiments/qwen
 
 CKPT="${TMPDIR:-/scratch}/gptqown_w4_diag_$$"
 trap 'rm -rf "$CKPT"' EXIT

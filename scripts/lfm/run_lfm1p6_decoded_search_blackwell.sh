@@ -2,14 +2,14 @@
 set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-LFM=$GPR_ROOT/experiments/lfm
+LFM=$GCQ_ROOT/experiments/lfm
 ROOT=$GCQ_RUNS/lfm1p6_blackwell/decoded_probe
 PLANS=$ROOT/search_plans
 OUT=$ROOT/search_eval
 MANIFEST=$ROOT/search_data/decoded_search.json
 MODEL=LiquidAI/LFM2.5-VL-1.6B
 REVISION=919fde3d022e3f90a4716006f993938ee8c2eb97
-INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
+INVENTORY=$GCQ_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
 mkdir -p "$OUT"
 mapfile -t plans < <(find "$PLANS" -maxdepth 1 -type f -name 'decoded_search_*.json' | sort)
 expected=$(jq -r '.candidate_count' "$PLANS/catalog.json")

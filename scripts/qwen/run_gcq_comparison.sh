@@ -18,7 +18,7 @@
 
 set -euo pipefail
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-cd $GPR_ROOT/experiments/qwen
+cd $GCQ_ROOT/experiments/qwen
 
 UP="$GCQ_RUNS/gcq_upgrade"
 LOGS="$UP/logs"

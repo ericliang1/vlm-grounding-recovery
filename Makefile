@@ -1,10 +1,10 @@
-# GPR: Grounding-Preserving Recovery — repository tasks.
+# GCQ: Grounding-Consistent Quantization — repository tasks.
 # On the BU SCC run `source env.sh` first (sets $PYT, $GCQ_DATA, $GCQ_RUNS); elsewhere PYT defaults to python3.
 # tools/ is imported as a package from the repo root and the frozen implementation in
 # experiments/qwen/ by bare module name, so both are put on PYTHONPATH for every Python call.
 PYT   ?= python3
 PY     = PYTHONPATH=$(CURDIR):$(CURDIR)/experiments/qwen$${PYTHONPATH:+:$$PYTHONPATH} $(PYT)
-IMAGE ?= gpr
+IMAGE ?= gcq
 STORE ?= $(GCQ_STORE)
 
 .PHONY: help test tables submit build run clean

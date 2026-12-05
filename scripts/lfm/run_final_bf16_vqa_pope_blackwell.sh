@@ -13,7 +13,7 @@ set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
 
-ROOT=$GPR_ROOT
+ROOT=$GCQ_ROOT
 FINAL_OUT=/projectnb/rise-tower/eric1/GCQ/runs/final_bf16_blackwell_20260825
 QWEN_MODEL=Qwen/Qwen3-VL-2B-Instruct
 QWEN_REVISION=89644892e4d85e24eaac8bacfd4f463576704203

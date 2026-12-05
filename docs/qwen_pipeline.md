@@ -1,7 +1,7 @@
-# Qwen3-VL-2B pipeline runbook (frozen GPR projection-GPTQ experiment)
+# Qwen3-VL-2B pipeline runbook (frozen GCQ projection-GPTQ experiment)
 
-GPR was developed under the working name **GCQ**; code, protocol files and run
-directories keep the `gcq_` prefix so that frozen hashes and on-disk artefacts
+GCQ is grounding-consistent quantization; code, protocol files and run
+directories use the `gcq_` prefix so that frozen hashes and on-disk artefacts
 stay valid. Paths below are relative to the repository root; the SGE drivers in
 `scripts/qwen/` wrap the GPU steps. The implementation in `experiments/qwen/`
 is hash-bound by the frozen launch protocol and must not be edited or renamed

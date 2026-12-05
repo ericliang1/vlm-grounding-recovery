@@ -2,18 +2,18 @@
 set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-LFM=$GPR_ROOT/experiments/lfm
+LFM=$GCQ_ROOT/experiments/lfm
 BASE=$GCQ_RUNS/lfm1p6_blackwell
 OUT=$BASE/transfer_refcoco
 MODEL=LiquidAI/LFM2.5-VL-1.6B
 REVISION=919fde3d022e3f90a4716006f993938ee8c2eb97
-INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
+INVENTORY=$GCQ_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
 GCQ=$BASE/allocations/gcq_additive_pilot.json
 mkdir -p "$OUT"
 
 run_config() {
   local gpu=$1 split=$2 label=$3 bits=$4
-  local manifest=$GPR_ROOT/data/subsets/rec_${split}_full.json
+  local manifest=$GCQ_ROOT/data/subsets/rec_${split}_full.json
   local tag=lfm1p6_${label}_${split}_official_blackwell
   local metric=$OUT/$tag.rec.metrics.json
   if [ -f "$metric" ]; then return; fi

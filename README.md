@@ -1,8 +1,8 @@
-# GPR: Grounding-Preserving Recovery for Quantized VLMs
+# GCQ: Grounding-Consistent Quantization for Edge VLMs
 
 Official code for the paper: [GPR: Grounding Preserving Recovery for Quantized Vision-Language Models in Edge Deployments](https://openreview.net/forum?id=qcjddsfLU3) (NeurIPS 2026 Workshop, ODI).
 
-GPR restores a few decoder projections of a 4-bit VLM back to 8 bits, chosen by how much each one moves the model's coordinate-token distribution back toward the BF16 model, under an exact byte budget. No training.
+GCQ restores a few decoder projections of a 4-bit VLM back to 8 bits, chosen by how much each one moves the model's coordinate-token distribution back toward the BF16 model, under an exact byte budget. No training.
 
 ## Requirements
 
@@ -69,7 +69,7 @@ The paper's tables are in `results/tables.md` (both LFM budgets) and `results/al
 * `/results` → the paper's tables and the raw numbers behind them
 * `/docs` → the two runbooks
 
-**Naming.** The method was developed under the working name **GCQ** (grounding-consistent quantization); the paper calls it GPR. The code keeps the GCQ name throughout: modules, drivers, SGE job names, protocol files, arm labels (`gcq_primary`, `gcq_additive`), result tables and run directories all say `gcq`. This is deliberate: the Qwen launch protocol hash-binds the files in `experiments/qwen/` by name and content, and the GPU workers refuse to run if one changed, so those files are byte-identical to the ones that produced the paper's numbers. Wherever this repository says GCQ, read it as GPR in the paper.
+**Naming.** GCQ stands for grounding-consistent quantization. The paper names the same method GPR; this repository uses GCQ everywhere. The Qwen launch protocol hash-binds the files in `experiments/qwen/` by name and content, and the GPU workers refuse to run if one changed, so those files, the protocol files, the arm labels (`gcq_primary`, `gcq_additive`) and the run directories are byte-identical to the ones that produced the paper's numbers.
 
 ## Citation
 

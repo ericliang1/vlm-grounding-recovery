@@ -29,8 +29,8 @@
 
 set -euo pipefail
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-ANA=$GPR_ROOT/experiments/diagnostics
-CODE=$GPR_ROOT/experiments/qwen
+ANA=$GCQ_ROOT/experiments/diagnostics
+CODE=$GCQ_ROOT/experiments/qwen
 UP=$GCQ_RUNS/gcq_upgrade
 DSREV=b08601e04326c79dfdd32d625aee71d232d685c3
 
@@ -48,7 +48,7 @@ echo "[1/4] chat-templated calibration manifest"
 
 echo "[2/4] rebuilding candidate bank on that calibration (all 196 projections, W4+W8)"
 "$PYT" build_gptq_projection_bank.py \
-  --protocol "$GPR_ROOT/configs/qwen/gcq_upgrade_protocol.json" \
+  --protocol "$GCQ_ROOT/configs/qwen/gcq_upgrade_protocol.json" \
   --calibration-manifest "$WORK/gptq_calibration_chat_128x512.json" \
   --out "$WORK/bank_chat" \
   --device cuda:0 --batch-size 8

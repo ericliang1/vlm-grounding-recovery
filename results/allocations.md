@@ -1,6 +1,6 @@
-# GPR Selected Layer Allocations
+# GCQ Selected Layer Allocations
 
-GPR leaves the decoder at W4 except for the projections listed below, which are
+GCQ leaves the decoder at W4 except for the projections listed below, which are
 restored to W8. The selections were frozen before the held-out RefCOCO
 evaluation.
 
@@ -50,20 +50,20 @@ projections.
 | **Total** | **Mixed** | **15 projections across 8 layers** |  | **30.0** |
 
 LFM's allocation is distributed across attention, convolution, and
-feed-forward components. This shows that GPR does not impose a fixed layer
+feed-forward components. This shows that GCQ does not impose a fixed layer
 pattern: it selects the projections that best repair grounding behavior for
 each model under that model's memory budget.
 
 ## Paper-ready caption
 
-**GPR's frozen W4-to-W8 projection allocations.** Decoder layers not listed
+**GCQ's frozen W4-to-W8 projection allocations.** Decoder layers not listed
 remain at W4. Qwen restores 13 attention projections across 10 layers for an
 exact 15 MiB premium, whereas LFM restores 15 attention, convolution, and
 feed-forward projections across eight layers for an exact 30 MiB premium.
 
 ## Scope of the evidence
 
-This table reports which projections the frozen GPR allocations modify and
+This table reports which projections the frozen GCQ allocations modify and
 their exact memory costs. It should not be described as a held-out per-layer
 ablation: the method profiles candidate projections on training-only probes,
 then evaluates the complete frozen allocation on held-out data.
