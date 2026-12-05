@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #$ -P rise-tower
-#$ -N gpr-dev
+#$ -N gcq-dev
 #$ -q l40s
 #$ -t 1-17
 #$ -l gpus=1
@@ -11,7 +11,7 @@
 #$ -j y
 #$ -o /projectnb/rise-tower/eric1/GCQ/runs/gcq_upgrade/logs
 
-# Predeclared development success check for the frozen GPR upgrade, run once
+# Predeclared development success check for the frozen GCQ upgrade, run once
 # after the allocation and controls were frozen. One task per comparison-plan
 # label plus the BF16 ceiling, each scored as decoded REC on the exposed
 # rec_eval_refcoco_val_1k development set, so recovery can be computed as

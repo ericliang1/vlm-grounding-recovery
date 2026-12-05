@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #$ -P rise-tower
-#$ -N gpr-vqapope
+#$ -N gcq-vqapope
 #$ -q l40s
 #$ -t 1-18
 #$ -l gpus=1

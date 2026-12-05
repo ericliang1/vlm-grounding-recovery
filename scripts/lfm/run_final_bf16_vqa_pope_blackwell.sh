@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #$ -P rise-tower
-#$ -N gpr-bf16-final
+#$ -N gcq-bf16-final
 #$ -q rp6k
 #$ -l gpus=1
 #$ -l gpu_t=RTXP6000

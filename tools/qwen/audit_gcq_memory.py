@@ -1,4 +1,4 @@
-"""Parameter and memory audit for every arm of a frozen GPR comparison plan.
+"""Parameter and memory audit for every arm of a frozen GCQ comparison plan.
 
 Reads the immutable candidate-bank manifest and the frozen comparison plan and
 reports, per arm: which projections are held at 8 bits, decoder parameter
@@ -10,7 +10,7 @@ script asserts that rather than assuming it.
 CPU only - it never loads a model or materializes a checkpoint.
 
 Usage:
-  python audit_gpr_memory.py --plan comparison_plan_full.json \
+  python audit_gcq_memory.py --plan comparison_plan_full.json \
       --bank gptq_projection_candidates/manifest.json --out audit.json
 """
 

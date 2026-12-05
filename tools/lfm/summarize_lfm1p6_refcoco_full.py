@@ -78,7 +78,7 @@ def main() -> None:
                "bootstrap": {"unit": "image cluster", "resamples": args.resamples, "seed": args.seed}}
     (args.root / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     lines = ["# LFM2.5-VL-1.6B full RefCOCO transfer", "",
-             "| Split | n | BF16 REC | W4 REC | GPR REC | gain | recovery | paired 95% CI | BF16/W4/GPR GIoU |",
+             "| Split | n | BF16 REC | W4 REC | GCQ REC | gain | recovery | paired 95% CI | BF16/W4/GCQ GIoU |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for row in rows:
         ci = row["ci95"]

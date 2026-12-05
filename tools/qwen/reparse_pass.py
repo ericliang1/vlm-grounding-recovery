@@ -1,4 +1,4 @@
-"""Re-score the frozen GPR upgrade runs with an explicit output-form taxonomy.
+"""Re-score the frozen GCQ upgrade runs with an explicit output-form taxonomy.
 
 Nothing is re-generated: every number here comes from the per-sample generations
 already on disk. What changes is the accounting. The frozen harness collapsed

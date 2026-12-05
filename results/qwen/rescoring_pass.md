@@ -76,7 +76,7 @@ shrinks with the numerator — the BF16-to-W4 headroom falls from 18.1 to 10.7
 points — so the recovery ratio is more stable than the underlying effect and
 should never be quoted without the absolute gap beside it.
 
-## Result 2 — with format compliance held fixed, GPR is not distinguishable from the random controls
+## Result 2 — with format compliance held fixed, GCQ is not distinguishable from the random controls
 
 `out/conditional.csv`. Two conditionings, both post-treatment and therefore
 suggestive rather than decisive:
@@ -92,8 +92,8 @@ suggestive rather than decisive:
 | historical_coarse | 84.7 | 85.9 |
 | diag_gptqown_w4 | 82.2 | **81.0** |
 
-On the common subset every promoted arm lands in 85.9–87.5 and GPR ties
-`random_seed_04` exactly. Whatever GPR is protecting, on examples where all arms
+On the common subset every promoted arm lands in 85.9–87.5 and GCQ ties
+`random_seed_04` exactly. Whatever GCQ is protecting, on examples where all arms
 produced a well-formed box it is not measurably better placement.
 
 The `diag_gptqown_w4` row is the interesting one: it is *format-clean* (0.2 % pf)
@@ -109,15 +109,15 @@ the convention already used by `experiments/qwen/bootstrap_rec.py`. REC points:
 
 | contrast | strict | schema |
 |---|---|---|
-| GPR − uniform W4 | +13.70 [+10.24, +17.26] ✓ | +7.40 [+4.91, +9.91] ✓ |
-| GPR − random mean | +16.55 [+14.16, +19.05] ✓ | +2.93 [+1.59, +4.27] ✓ |
-| GPR − diag_gptqown_w4 | +2.60 [+0.00, +5.09] | +3.70 [+1.34, +6.01] ✓ |
-| GPR − vqa_driven | +2.30 [+0.31, +4.29] ✓ | +1.40 [−0.10, +2.94] ✗ |
-| GPR − maba_style_additive | +8.90 [+5.68, +12.30] ✓ | +1.10 [−0.41, +2.64] ✗ |
-| GPR − historical_coarse | +11.80 [+8.91, +14.88] ✓ | +5.30 [+3.16, +7.57] ✓ |
+| GCQ − uniform W4 | +13.70 [+10.24, +17.26] ✓ | +7.40 [+4.91, +9.91] ✓ |
+| GCQ − random mean | +16.55 [+14.16, +19.05] ✓ | +2.93 [+1.59, +4.27] ✓ |
+| GCQ − diag_gptqown_w4 | +2.60 [+0.00, +5.09] | +3.70 [+1.34, +6.01] ✓ |
+| GCQ − vqa_driven | +2.30 [+0.31, +4.29] ✓ | +1.40 [−0.10, +2.94] ✗ |
+| GCQ − maba_style_additive | +8.90 [+5.68, +12.30] ✓ | +1.10 [−0.41, +2.64] ✗ |
+| GCQ − historical_coarse | +11.80 [+8.91, +14.88] ✓ | +5.30 [+3.16, +7.57] ✓ |
 | vs 10 individual random seeds | 10/10 significant | **5/10 significant** |
 
-Under strict scoring GPR beats every control decisively. Under schema scoring it
+Under strict scoring GCQ beats every control decisively. Under schema scoring it
 beats uniform W4 and the random *mean*, is indistinguishable from both principled
 allocators (VQA-driven, MABA-style), and is indistinguishable from half the
 individual random seeds. The seed-to-seed standard deviation on corrected
@@ -182,7 +182,7 @@ rather than a schema match. The 1.5-point non-inferiority result stands.
 identical strict `bbox_2d` regex via `findall`, logs no parse-fail column, and
 `*.odinw.jsonl` records only `{ds, cat, area, matched}` per ground-truth box —
 the raw generations were never kept. The held-out F1 result (BF16 0.654 / W4
-0.582 / GPR 0.626) carries the same potential confound with no way to check it
+0.582 / GCQ 0.626) carries the same potential confound with no way to check it
 short of a re-run.
 
 ## Recommended next steps

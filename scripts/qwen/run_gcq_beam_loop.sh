@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #$ -P rise-tower
-#$ -N gpr-beam
+#$ -N gcq-beam
 #$ -q l40s
 #$ -l gpus=2
 #$ -l gpu_c=8.0
@@ -10,7 +10,7 @@
 #$ -j y
 #$ -o /projectnb/rise-tower/eric1/GCQ/runs/gcq_upgrade/logs
 
-# Self-driving conditional-beam loop for the frozen GPR projection-GPTQ study.
+# Self-driving conditional-beam loop for the frozen GCQ projection-GPTQ study.
 # Repeats plan -> N GPU state shards -> score -> record until the allocator
 # reports "complete", then freezes the primary and B=4.25 secondary selections.
 # N is whatever the scheduler actually granted: shard count is an execution

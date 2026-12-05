@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #$ -P rise-tower
-#$ -N gpr-cmp
+#$ -N gcq-cmp
 #$ -q l40s
 #$ -l gpus=2
 #$ -l gpu_c=8.0
@@ -10,7 +10,7 @@
 #$ -j y
 #$ -o /projectnb/rise-tower/eric1/GCQ/runs/gcq_upgrade/logs
 
-# Decode and score the frozen comparison plan (GPR primary/secondary plus every
+# Decode and score the frozen comparison plan (GCQ primary/secondary plus every
 # matched-memory control) on the same training-only decode manifest used by the
 # beam. Writes to its own decode directory: a cached beam decode records the
 # beam plan's hash in its provenance, and the immutable-cache validator rejects

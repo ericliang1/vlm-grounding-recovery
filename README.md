@@ -43,11 +43,11 @@ Run everything from the repository root after `source env.sh`.
 
 2.  **Qwen3-VL-2B.** `docs/qwen_pipeline.md` gives every command in order (score-blind inputs → GPTQ candidate bank → freeze → probe → beam → controls → evaluation). The GPU stages are SGE drivers:
     ```bash
-    make submit job=qwen/run_gpr_beam_loop        # width-4 beam over the frozen top-24 shortlist
-    make submit job=qwen/run_gpr_control_scores   # VQA-guided and MABA-style control scores
-    make submit job=qwen/run_gpr_comparison       # decode and score the frozen comparison plan
-    make submit job=qwen/run_gpr_devcheck         # held-out REC@0.5 per arm
-    make submit job=qwen/run_gpr_vqapope          # VQAv2 and POPE constraint pass
+    make submit job=qwen/run_gcq_beam_loop        # width-4 beam over the frozen top-24 shortlist
+    make submit job=qwen/run_gcq_control_scores   # VQA-guided and MABA-style control scores
+    make submit job=qwen/run_gcq_comparison       # decode and score the frozen comparison plan
+    make submit job=qwen/run_gcq_devcheck         # held-out REC@0.5 per arm
+    make submit job=qwen/run_gcq_vqapope          # VQAv2 and POPE constraint pass
     ```
 
 3.  **LFM2.5-VL-1.6B.** Submit the drivers in `scripts/lfm/` in the order given in `docs/lfm_pipeline.md`: `run_lfm1p6_rtn_blackwell` → `run_lfm1p6_profiles_blackwell` → `run_lfm1p6_allocations_blackwell` + `run_lfm1p6_constraints_blackwell` → `run_lfm1p6_finish_core_blackwell` → `run_lfm1p6_refcoco_full_blackwell` → `run_lfm1p6_11mib_*` → `run_final_bf16_vqa_pope_*`. Each driver is resume-safe and asserts its expected GPUs.
@@ -69,7 +69,7 @@ The paper's tables are in `results/tables.md` (both LFM budgets) and `results/al
 * `/results` → the paper's tables and the raw numbers behind them
 * `/docs` → the two runbooks
 
-**Status.** GPR was developed under the working name GCQ, and code, protocol files, result labels and run directories keep the `gcq_` prefix: the Qwen launch protocol hash-binds the files in `experiments/qwen/` by name and content, and the GPU workers refuse to run if one changed. Those files are byte-identical to the ones that produced the paper's numbers; everything else was reorganised into the layout above afterwards.
+**Naming.** The method was developed under the working name **GCQ** (grounding-consistent quantization); the paper calls it GPR. The code keeps the GCQ name throughout: modules, drivers, SGE job names, protocol files, arm labels (`gcq_primary`, `gcq_additive`), result tables and run directories all say `gcq`. This is deliberate: the Qwen launch protocol hash-binds the files in `experiments/qwen/` by name and content, and the GPU workers refuse to run if one changed, so those files are byte-identical to the ones that produced the paper's numbers. Wherever this repository says GCQ, read it as GPR in the paper.
 
 ## Citation
 

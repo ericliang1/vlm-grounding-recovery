@@ -1,6 +1,6 @@
 # LFM2.5-VL-1.6B full RefCOCO transfer
 
-| Split | n | BF16 REC | W4 REC | GPR REC | gain | recovery | paired 95% CI | BF16/W4/GPR GIoU |
+| Split | n | BF16 REC | W4 REC | GCQ REC | gain | recovery | paired 95% CI | BF16/W4/GCQ GIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | testA | 5657 | 53.12 | 47.37 | 50.38 | +3.01 | 52.3% | [+2.18, +3.84] | 0.3911/0.3601/0.3732 |
 | testB | 5095 | 40.86 | 33.58 | 36.92 | +3.34 | 45.8% | [+2.34, +4.38] | 0.3043/0.2632/0.2830 |

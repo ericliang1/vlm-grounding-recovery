@@ -44,7 +44,7 @@ def main() -> None:
         raise ValueError("BF16-to-W4 recovery denominator must be positive")
 
     arms = {
-        "GPR": (
+        "GCQ": (
             args.base / "allocations/gcq_additive_pilot.json",
             "lfm1p6_11mib_gcq",
         ),
