@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #$ -P rise-tower
-#$ -N gcq-chatcal
+#$ -N gpr-chatcal
 #$ -q l40s
 #$ -l gpus=1
 #$ -l gpu_c=8.0

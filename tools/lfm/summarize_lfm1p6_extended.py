@@ -75,7 +75,7 @@ def main() -> None:
         "vqa_guided", "maba_style", "weight_reconstruction",
     )
     display = {
-        "gcq_additive_pilot": "GCQ token-KL additive (primary)",
+        "gcq_additive_pilot": "GPR token-KL additive (primary)",
         "gcq_decoded_interaction": "decoded + interaction rerank",
         "all_attention": "all attention",
         "vqa_guided": "VQA-guided",
@@ -169,7 +169,7 @@ def main() -> None:
                      f"{100*vqa['accuracy']:.2f} | {100*pope['accuracy']:.2f} |")
     primary_arm = arms["gcq_additive_pilot"]
     primary_general = general["gcq_additive_pilot"]
-    rows1.append(f"| primary GCQ W4/W8 | 524.00 | {100*primary_arm['rec']:.2f} | "
+    rows1.append(f"| primary GPR W4/W8 | 524.00 | {100*primary_arm['rec']:.2f} | "
                  f"{primary_arm['mean_giou']:.4f} | {100*primary_arm['parse_fail']:.2f}% | "
                  f"{100*primary_general['vqa']:.2f} | {100*primary_general['pope']:.2f} |")
     lines = [
@@ -203,7 +203,7 @@ def main() -> None:
                  f"{100*(random_summary['mean_rec']-w4_metric['acc_iou_0_5']):+.2f} | "
                  f"{random_summary['mean_recovery_percent']:.1f}% | "
                  f"seed range {100*random_summary['min_rec']:.2f}-{100*random_summary['max_rec']:.2f} REC | -- |")
-    lines.extend(["", "## Direct contrasts for primary additive GCQ", "",
+    lines.extend(["", "## Direct contrasts for primary additive GPR", "",
                   "| Contrast | REC difference | image-clustered 95% CI |",
                   "|---|---:|---:|"])
     for key, value in contrasts.items():

@@ -1,4 +1,4 @@
-"""Re-score the frozen GCQ upgrade runs with an explicit output-form taxonomy.
+"""Re-score the frozen GPR upgrade runs with an explicit output-form taxonomy.
 
 Nothing is re-generated: every number here comes from the per-sample generations
 already on disk. What changes is the accounting. The frozen harness collapsed
@@ -30,6 +30,7 @@ import numpy as np
 from tools.qwen import boxparse
 from recovery_utils import precise_iou_score
 
+REPO = Path(__file__).resolve().parents[2]
 RUNS = Path(os.environ.get("GCQ_RUNS", "/projectnb/rise-tower/eric1/GCQ/runs"))
 UPG = RUNS / "gcq_upgrade"
 SUBSET = REPO / "data" / "subsets" / "rec_eval_refcoco_val_1k.json"

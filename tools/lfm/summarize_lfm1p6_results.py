@@ -138,12 +138,12 @@ def main() -> None:
     gcq_rec = rec_metric(allocation_root, "gcq_additive_pilot")
     gcq_general = next(row for row in general if row["label"] == "gcq_additive_pilot")
     rows1.append(
-        f"| GCQ additive W4/W8 | {gcq_rec['quantization']['nominal_code_bytes'] / 2**20:.2f} | "
+        f"| GPR additive W4/W8 | {gcq_rec['quantization']['nominal_code_bytes'] / 2**20:.2f} | "
         f"{100*gcq_rec['acc_iou_0_5']:.2f} | {gcq_rec['mean_giou']:.4f} | "
         f"{100*gcq_rec['parse_fail']:.2f}% | {100*gcq_general['vqa']:.2f} | "
         f"{100*gcq_general['pope']:.2f} |"
     )
-    display = {"gcq_additive_pilot": "GCQ additive pilot", "all_attention": "all attention", "vqa_guided": "VQA-guided"}
+    display = {"gcq_additive_pilot": "GPR additive pilot", "all_attention": "all attention", "vqa_guided": "VQA-guided"}
     lines = [
         "# LFM2.5-VL-1.6B Blackwell result tables", "",
         "## Table 1 — Effect of quantization", "",

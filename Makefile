@@ -15,7 +15,7 @@ help:            ## list targets
 test:            ## CPU test suite of the frozen Qwen implementation (~1 min, no data needed)
 	$(PY) -m pytest -q experiments/tests
 
-# GPU stages are SGE job scripts, e.g.  make submit job=qwen/run_gcq_beam_loop
+# GPU stages are SGE job scripts, e.g.  make submit job=qwen/run_gpr_beam_loop
 submit:          ## qsub scripts/$(job).sh
 	qsub scripts/$(job).sh
 

@@ -52,10 +52,10 @@ w("| arm | promoted modules | promoted params | added bytes | added MiB | decode
 w("|---|---:|---:|---:|---:|---:|---:|")
 order = ["all_w4", "gcq_primary", "vqa_driven", "maba_style_additive", "additive_gcq",
          "random_seed_01", "historical_coarse"]
-label = {"all_w4": "uniform W4 (anchor)", "gcq_primary": "**GCQ (ours)**",
+label = {"all_w4": "uniform W4 (anchor)", "gcq_primary": "**GPR (ours)**",
          "vqa_driven": "VQA-driven", "maba_style_additive": "MABA-style",
-         "additive_gcq": "additive-GCQ", "random_seed_01": "random (×10 seeds)",
-         "historical_coarse": "coarse GCQ v1 *(off-budget control)*"}
+         "additive_gcq": "additive-GPR", "random_seed_01": "random (×10 seeds)",
+         "historical_coarse": "coarse GPR v1 *(off-budget control)*"}
 for a in order:
     m = mast[a]
     pp = int(float(m["promoted_params"] or 0))
@@ -193,21 +193,21 @@ w(f"| random, best of 10 | {max(float(arms[a]['acc_strict']) for a in rs):.1f} |
 w("| *diag: independent GPTQ W4* | 82.0 | 0.7208 | 0.6418 | 0.2 | — | 82.0 | 0.2 | — |")
 w()
 w("**Paired image-clustered bootstrap** (10,000 resamples, clustered on image, seed 0), "
-  "GCQ minus each control, REC@0.5 points:")
+  "GPR minus each control, REC@0.5 points:")
 w()
 w("| contrast | frozen parser | format-tolerant |")
 w("|---|---|---|")
 for k, nm in (("all_w4", "uniform W4"), ("random_mean", "random (pooled mean)"),
               ("vqa_driven", "VQA-driven"), ("maba_style_additive", "MABA-style"),
-              ("historical_coarse", "coarse GCQ v1")):
+              ("historical_coarse", "coarse GPR v1")):
     cells = []
     for pol in ("strict", "schema"):
         v = boot[pol]["rec"][f"gcq_minus_{k}"]
         mark = "" if v["excludes_zero"] else " *(n.s.)*"
         cells.append(f"{100*v['delta']:+.2f} [{100*v['ci95'][0]:+.2f}, {100*v['ci95'][1]:+.2f}]{mark}")
-    w(f"| GCQ − {nm} | {cells[0]} | {cells[1]} |")
+    w(f"| GPR − {nm} | {cells[0]} | {cells[1]} |")
 w()
-w("Under the pre-registered definition GCQ recovers **75.7 %** of the uniform-W4 grounding "
+w("Under the pre-registered definition GPR recovers **75.7 %** of the uniform-W4 grounding "
   "loss on REC@0.5 and **79.9 %** on the protocol's primary macro-GIoU objective, at +2.2 % "
   "decoder weight memory, and beats every matched-memory control. Under format-tolerant "
   "re-scoring the recovery is 69.2 % and the margin over the principled controls is no longer "

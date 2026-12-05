@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Freeze additive GCQ, VQA, attention, and exact-cost random LFM pilots."""
+"""Freeze additive GPR, VQA, attention, and exact-cost random LFM pilots."""
 from __future__ import annotations
 
 import argparse
@@ -60,7 +60,7 @@ def main() -> int:
     parser.add_argument(
         "--core-only",
         action="store_true",
-        help="freeze only GCQ and VQA-guided plans; skip architecture-specific and random controls",
+        help="freeze only GPR and VQA-guided plans; skip architecture-specific and random controls",
     )
     parser.add_argument("--random-seeds", nargs="+", type=int,
                         default=list(range(2026082201, 2026082211)))

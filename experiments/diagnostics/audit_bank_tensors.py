@@ -18,8 +18,8 @@ Check 4 is comparative, not pass/fail: the bank is GPTQ, which perturbs weights
 to reduce *output* error, so a modest weight-error premium over plain RTN is
 expected and correct. A large premium is not.
 """
-import os
 from __future__ import annotations
+import os
 import argparse, json, sys
 from pathlib import Path
 

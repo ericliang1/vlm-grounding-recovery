@@ -8,7 +8,7 @@ OUT=$BASE/transfer_refcoco
 MODEL=LiquidAI/LFM2.5-VL-1.6B
 REVISION=919fde3d022e3f90a4716006f993938ee8c2eb97
 INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
-GCQ=$BASE/allocations/gcq_additive_pilot.json
+GPR=$BASE/allocations/gcq_additive_pilot.json
 mkdir -p "$OUT"
 
 run_config() {
@@ -20,7 +20,7 @@ run_config() {
   local quant=()
   local promotion=()
   if [ "$bits" -ne 0 ]; then quant=(--rtn-bits "$bits" --group 128); fi
-  if [ "$label" = gcq_additive ]; then promotion=(--promote-file "$GCQ"); fi
+  if [ "$label" = gcq_additive ]; then promotion=(--promote-file "$GPR"); fi
   CUDA_VISIBLE_DEVICES=$gpu "$PYT" "$LFM/lfm_eval.py" \
     --model "$MODEL" --revision "$REVISION" --inventory "$INVENTORY" \
     --task rec --tag "$tag" --rec-prompt-style official --batch 16 --device cuda:0 \

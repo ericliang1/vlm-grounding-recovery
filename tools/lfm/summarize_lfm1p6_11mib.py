@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate and summarize the exact-11-MiB LFM-1.6B replication."""
-import os
 from __future__ import annotations
+import os
 
 import argparse
 import json
@@ -44,7 +44,7 @@ def main() -> None:
         raise ValueError("BF16-to-W4 recovery denominator must be positive")
 
     arms = {
-        "GCQ": (
+        "GPR": (
             args.base / "allocations/gcq_additive_pilot.json",
             "lfm1p6_11mib_gcq",
         ),

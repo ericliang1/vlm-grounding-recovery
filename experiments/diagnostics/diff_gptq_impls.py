@@ -12,8 +12,8 @@ implementation that produced the v1 numbers, and the defect lies elsewhere
 (the captured Hessians, materialization, or scoring). If they diverge, the bug
 is inside bank construction and every number derived from the bank is suspect.
 """
-import os
 from __future__ import annotations
+import os
 import json, sys
 from pathlib import Path
 

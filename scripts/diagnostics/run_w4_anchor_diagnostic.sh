@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #$ -P rise-tower
-#$ -N gcq-w4diag
+#$ -N gpr-w4diag
 #$ -q l40s
 #$ -l gpus=1
 #$ -l gpu_c=8.0
