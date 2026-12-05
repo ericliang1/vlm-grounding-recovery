@@ -1,6 +1,6 @@
-"""Build the frozen, committed data subsets for GCQ (seed 0, deterministic).
+"""Build the frozen, committed data subsets for GPR (seed 0, deterministic).
 
-Outputs (in $GCQ_DATA/subsets/):
+Outputs (in $GPR_DATA/subsets/):
   rec_eval_refcoco_val_1k.json   - 1,000 expressions from RefCOCO val (reporting subset)
   ddev_refcoco_val_1k.json       - 1,000 expressions, disjoint refs from the above (selection ONLY)
   dprobe_refcoco_train_512.json  - 512 expressions from RefCOCO train, images excluded from
@@ -19,7 +19,7 @@ import os, json, random, zipfile, io
 from datasets import load_dataset
 
 SEED = 0
-OUT = os.path.join(os.environ["GCQ_DATA"], "subsets")
+OUT = os.path.join(os.environ["GPR_DATA"], "subsets")
 os.makedirs(OUT, exist_ok=True)
 rng = random.Random(SEED)
 
@@ -78,8 +78,8 @@ rng.shuffle(train_recs)
 probe_recs = train_recs[:512]
 
 # --- VQAv2 val 5k ---
-vqa_zip = os.path.join(os.environ["GCQ_DATA"], "vqa", "v2_Questions_Val_mscoco.zip")
-ann_zip = os.path.join(os.environ["GCQ_DATA"], "vqa", "v2_Annotations_Val_mscoco.zip")
+vqa_zip = os.path.join(os.environ["GPR_DATA"], "vqa", "v2_Questions_Val_mscoco.zip")
+ann_zip = os.path.join(os.environ["GPR_DATA"], "vqa", "v2_Annotations_Val_mscoco.zip")
 with zipfile.ZipFile(vqa_zip) as z:
     qs = json.load(io.TextIOWrapper(z.open(z.namelist()[0])))["questions"]
 with zipfile.ZipFile(ann_zip) as z:
@@ -96,7 +96,7 @@ vqa = [dict(question_id=q["question_id"], image_id=q["image_id"],
 # --- POPE images (from the three json files) ---
 pope_files = set()
 for v in ["random", "popular", "adversarial"]:
-    with open(os.path.join(os.environ["GCQ_DATA"], "pope", f"coco_pope_{v}.json")) as f:
+    with open(os.path.join(os.environ["GPR_DATA"], "pope", f"coco_pope_{v}.json")) as f:
         for line in f:
             pope_files.add(json.loads(line)["image"])
 

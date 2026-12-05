@@ -5,12 +5,12 @@ source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 
-LFM=$GCQ_ROOT/experiments/lfm
-BASE=$GCQ_RUNS/lfm1p6_11mib
+LFM=$GPR_ROOT/experiments/lfm
+BASE=$GPR_RUNS/lfm1p6_11mib
 OUT=$BASE/v100_anchors
 MODEL=LiquidAI/LFM2.5-VL-1.6B
 REVISION=919fde3d022e3f90a4716006f993938ee8c2eb97
-INVENTORY=$GCQ_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
+INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
 mkdir -p "$OUT"
 
 run_anchor() {

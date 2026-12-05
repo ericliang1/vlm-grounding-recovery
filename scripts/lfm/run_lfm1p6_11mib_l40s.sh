@@ -5,20 +5,20 @@ source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 
-LFM=$GCQ_ROOT/experiments/lfm
-BASE=$GCQ_RUNS/lfm1p6_11mib
+LFM=$GPR_ROOT/experiments/lfm
+BASE=$GPR_RUNS/lfm1p6_11mib
 OUT=$BASE/l40s_evaluation
 ANCHORS=$BASE/l40s_anchors
 MODEL=LiquidAI/LFM2.5-VL-1.6B
 REVISION=919fde3d022e3f90a4716006f993938ee8c2eb97
-INVENTORY=$GCQ_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
+INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
 TARGET_BYTES=11534336
 mkdir -p "$OUT" "$ANCHORS"
 
-gcq=$BASE/allocations/gcq_additive_pilot.json
+gpr=$BASE/allocations/gpr_additive_pilot.json
 vqa=$BASE/allocations/vqa_guided.json
 maba=$BASE/reconstruction_controls/maba_style.json
-for plan in "$gcq" "$vqa" "$maba"; do
+for plan in "$gpr" "$vqa" "$maba"; do
   test "$(jq -r '.actual_delta_bytes' "$plan")" -eq "$TARGET_BYTES"
 done
 
@@ -64,7 +64,7 @@ run_anchor() {
 
 # The current allocation exposes physical L40S devices 2 and 3.
 (
-  run_arm 2 "$gcq" gcq
+  run_arm 2 "$gpr" gpr
   run_arm 2 "$maba" maba_style
 ) > "$BASE/l40s_gpu2.log" 2>&1 & p2=$!
 (

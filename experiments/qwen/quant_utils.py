@@ -1,4 +1,4 @@
-"""Simulated (quant-dequant) round-to-nearest weight quantization for GCQ.
+"""Simulated (quant-dequant) round-to-nearest weight quantization for GPR.
 
 Applies groupwise symmetric RTN in place to the LLM transformer blocks ONLY
 (name filter: 'language_model.layers'), leaving the vision tower, embeddings,

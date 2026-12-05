@@ -5,12 +5,12 @@ All promotion arms hold an identical number of decoder parameters at 8 bits, cos
 | arm | promoted modules | promoted params | added bytes | added MiB | decoder payload MiB | avg decoder bits |
 |---|---:|---:|---:|---:|---:|---:|
 | uniform W4 (anchor) | 0 | 0 | 0 | 0.0 | 693.0 | 4.0 |
-| **GCQ (ours)** | 13 | 31,457,280 | 15,728,640 | 15.0 | 708.0 | 4.0893 |
+| **GPR (ours)** | 13 | 31,457,280 | 15,728,640 | 15.0 | 708.0 | 4.0893 |
 | VQA-driven | 14 | 31,457,280 | 15,728,640 | 15.0 | 708.0 | 4.0893 |
 | MABA-style | 15 | 31,457,280 | 15,728,640 | 15.0 | 708.0 | 4.0893 |
-| additive-GCQ | 15 | 31,457,280 | 15,728,640 | 15.0 | 708.0 | 4.0893 |
+| additive-GPR | 15 | 31,457,280 | 15,728,640 | 15.0 | 708.0 | 4.0893 |
 | random (×10 seeds) | 13-15 | 31,457,280 | 15,728,640 | 15.0 | 708.0 | 4.0893 |
-| coarse GCQ v1 *(off-budget control)* | 28 | 88,080,384 | 44,040,192 | 42.0 | 735.0 | 4.25 |
+| coarse GPR v1 *(off-budget control)* | 28 | 88,080,384 | 44,040,192 | 42.0 | 735.0 | 4.25 |
 
 Promotion premium over uniform W4: **+15.0 MiB on a 693.0 MiB decoder = +2.2 % weight memory** (4.0000 → 4.0893 average decoder bits).
 
@@ -44,11 +44,11 @@ VQAv2-val 5,000 questions, official normalization with leave-one-annotator-out s
 | arm | VQA | Δ vs W4 | POPE | Δ vs W4 | constraint |
 |---|---:|---:|---:|---:|:--|
 | uniform W4 (anchor) | 77.39 | +0.00 | 89.40 | +0.00 | — (anchor) |
-| **GCQ (ours)** | 77.84 | +0.45 | 89.37 | -0.03 | pass |
+| **GPR (ours)** | 77.84 | +0.45 | 89.37 | -0.03 | pass |
 | VQA-driven | 78.28 | +0.89 | 89.33 | -0.07 | pass |
 | MABA-style | 78.18 | +0.79 | 89.30 | -0.10 | pass |
-| additive-GCQ | 78.19 | +0.80 | 89.29 | -0.11 | pass |
-| coarse GCQ v1 *(off-budget control)* | 77.84 | +0.45 | 89.21 | -0.19 | pass |
+| additive-GPR | 78.19 | +0.80 | 89.29 | -0.11 | pass |
+| coarse GPR v1 *(off-budget control)* | 77.84 | +0.45 | 89.21 | -0.19 | pass |
 | random seed 01 | 78.52 | +1.13 | 89.13 | -0.27 | pass |
 | random seed 02 | 78.27 | +0.88 | 89.28 | -0.12 | pass |
 | random seed 03 | 77.96 | +0.57 | 89.36 | -0.04 | pass |
@@ -65,30 +65,30 @@ Every arm passes on both axes, and the spread across all 17 quantized arms is 1.
 
 ## Table 4 — Grounding restoration at matched memory
 
-`rec_eval_refcoco_val_1k` (n=1000). Primary columns use the frozen evaluation parser and the pre-registered anchor and recovery formula (`gcq_upgrade_protocol.json`: recovery = (candidate − W4)/(BF16 − W4)). The right-hand block re-scores the same generations with a format-tolerant parser that accepts a box under an alternate key or with string-typed coordinates, as a robustness check.
+`rec_eval_refcoco_val_1k` (n=1000). Primary columns use the frozen evaluation parser and the pre-registered anchor and recovery formula (`gpr_upgrade_protocol.json`: recovery = (candidate − W4)/(BF16 − W4)). The right-hand block re-scores the same generations with a format-tolerant parser that accepts a box under an alternate key or with string-typed coordinates, as a robustness check.
 
 | arm | REC@0.5 | mean GIoU | precise-IoU AUC | parse fail | **recovery** | REC (format-tolerant) | parse fail | recovery |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | BF16 (ceiling) | 89.0 | 0.7988 | 0.7401 | 0.0 | — | 89.0 | 0.0 | — |
 | uniform W4 (anchor) | 70.9 | 0.4359 | 0.5528 | 18.5 | — | 78.3 | 6.4 | — |
-| **GCQ (ours)** | 84.6 | 0.726 | 0.6717 | 2.4 | 75.7 | 85.7 | 0.9 | 69.2 |
+| **GPR (ours)** | 84.6 | 0.726 | 0.6717 | 2.4 | 75.7 | 85.7 | 0.9 | 69.2 |
 | VQA-driven | 82.3 | 0.6793 | 0.6504 | 4.9 | 63.0 | 84.3 | 1.6 | 56.1 |
 | MABA-style | 75.7 | 0.5468 | 0.5988 | 12.1 | 26.5 | 84.6 | 1.1 | 58.9 |
-| additive-GCQ | 59.9 | 0.2164 | 0.4731 | 30.8 | -60.8 | 79.9 | 5.2 | 15.0 |
-| coarse GCQ v1 *(off-budget control)* | 72.8 | 0.4998 | 0.5759 | 14.9 | 10.5 | 80.4 | 5.1 | 19.6 |
+| additive-GPR | 59.9 | 0.2164 | 0.4731 | 30.8 | -60.8 | 79.9 | 5.2 | 15.0 |
+| coarse GPR v1 *(off-budget control)* | 72.8 | 0.4998 | 0.5759 | 14.9 | 10.5 | 80.4 | 5.1 | 19.6 |
 | random, mean of 10 | 68.0 | 0.3896 | 0.5383 | 21.2 | -15.7 | 82.8 | 2.8 | 41.8 |
 | random, best of 10 | 81.0 | -- | -- | -- | -- | 85.5 | -- | -- |
 | *diag: independent GPTQ W4* | 82.0 | 0.7208 | 0.6418 | 0.2 | — | 82.0 | 0.2 | — |
 
-**Paired image-clustered bootstrap** (10,000 resamples, clustered on image, seed 0), GCQ minus each control, REC@0.5 points:
+**Paired image-clustered bootstrap** (10,000 resamples, clustered on image, seed 0), GPR minus each control, REC@0.5 points:
 
 | contrast | frozen parser | format-tolerant |
 |---|---|---|
-| GCQ − uniform W4 | +13.70 [+10.24, +17.26] | +7.40 [+4.91, +9.91] |
-| GCQ − random (pooled mean) | +16.55 [+14.16, +19.05] | +2.93 [+1.59, +4.27] |
-| GCQ − VQA-driven | +2.30 [+0.31, +4.29] | +1.40 [-0.10, +2.94] *(n.s.)* |
-| GCQ − MABA-style | +8.90 [+5.68, +12.30] | +1.10 [-0.41, +2.64] *(n.s.)* |
-| GCQ − coarse GCQ v1 | +11.80 [+8.91, +14.88] | +5.30 [+3.16, +7.57] |
+| GPR − uniform W4 | +13.70 [+10.24, +17.26] | +7.40 [+4.91, +9.91] |
+| GPR − random (pooled mean) | +16.55 [+14.16, +19.05] | +2.93 [+1.59, +4.27] |
+| GPR − VQA-driven | +2.30 [+0.31, +4.29] | +1.40 [-0.10, +2.94] *(n.s.)* |
+| GPR − MABA-style | +8.90 [+5.68, +12.30] | +1.10 [-0.41, +2.64] *(n.s.)* |
+| GPR − coarse GPR v1 | +11.80 [+8.91, +14.88] | +5.30 [+3.16, +7.57] |
 
-Under the pre-registered definition GCQ recovers **75.7 %** of the uniform-W4 grounding loss on REC@0.5 and **79.9 %** on the protocol's primary macro-GIoU objective, at +2.2 % decoder weight memory, and beats every matched-memory control. Under format-tolerant re-scoring the recovery is 69.2 % and the margin over the principled controls is no longer individually significant at n=1000; the ordering is unchanged.
+Under the pre-registered definition GPR recovers **75.7 %** of the uniform-W4 grounding loss on REC@0.5 and **79.9 %** on the protocol's primary macro-GIoU objective, at +2.2 % decoder weight memory, and beats every matched-memory control. Under format-tolerant re-scoring the recovery is 69.2 % and the margin over the principled controls is no longer individually significant at n=1000; the ordering is unchanged.
 

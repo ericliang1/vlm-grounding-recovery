@@ -1,4 +1,4 @@
-"""Shared data, loss, manifest, and adapter-loading helpers for GCQ recovery."""
+"""Shared data, loss, manifest, and adapter-loading helpers for GPR recovery."""
 from __future__ import annotations
 
 import hashlib
@@ -14,7 +14,7 @@ from PIL import Image
 
 BASE_MODEL = "Qwen/Qwen3-VL-2B-Instruct"
 BASE_REVISION = "89644892e4d85e24eaac8bacfd4f463576704203"
-ADAPTER_MANIFEST = "gcq_recovery_manifest.json"
+ADAPTER_MANIFEST = "gpr_recovery_manifest.json"
 IOU_THRESHOLDS = tuple(round(0.50 + 0.05 * index, 2) for index in range(10))
 ASSISTANT_PREFIX = "<|im_start|>assistant\n"
 COORD_ARRAY_RE = re.compile(r'"bbox_2d"\s*:\s*\[([^\]]+)\]')

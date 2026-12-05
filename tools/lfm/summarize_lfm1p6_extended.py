@@ -57,7 +57,7 @@ def fmt_ci(ci) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path,
-                        default=Path("/projectnb/rise-tower/eric1/GCQ/runs/lfm1p6_blackwell"))
+                        default=Path("/projectnb/rise-tower/eric1/GPR/runs/lfm1p6_blackwell"))
     parser.add_argument("--resamples", type=int, default=10_000)
     parser.add_argument("--seed", type=int, default=20260824)
     args = parser.parse_args()
@@ -71,12 +71,12 @@ def main() -> None:
     w4_metric = read(root / "lfm1p6_rtn_w4_rec1k_official_blackwell.rec.metrics.json")
     denominator = bf16_metric["acc_iou_0_5"] - w4_metric["acc_iou_0_5"]
     labels = (
-        "gcq_additive_pilot", "gcq_decoded_interaction", "all_attention",
+        "gpr_additive_pilot", "gpr_decoded_interaction", "all_attention",
         "vqa_guided", "maba_style", "weight_reconstruction",
     )
     display = {
-        "gcq_additive_pilot": "GCQ token-KL additive (primary)",
-        "gcq_decoded_interaction": "decoded + interaction rerank",
+        "gpr_additive_pilot": "GPR token-KL additive (primary)",
+        "gpr_decoded_interaction": "decoded + interaction rerank",
         "all_attention": "all attention",
         "vqa_guided": "VQA-guided",
         "maba_style": "MABA-style",
@@ -87,7 +87,7 @@ def main() -> None:
     row_maps = {}
     images = None
     for index, label in enumerate(labels):
-        location = new if label in {"gcq_decoded_interaction", "maba_style", "weight_reconstruction"} else old
+        location = new if label in {"gpr_decoded_interaction", "maba_style", "weight_reconstruction"} else old
         tag = f"lfm1p6_{label}_rec1k_official_blackwell"
         metric = read(location / f"{tag}.rec.metrics.json")
         path = location / f"{tag}.rec.jsonl"
@@ -109,7 +109,7 @@ def main() -> None:
     w4_pope = read(root / "lfm1p6_rtn_w4_pope_blackwell.pope.metrics.json")
     general = {}
     for label in labels:
-        location = new if label in {"gcq_decoded_interaction", "maba_style", "weight_reconstruction"} else old
+        location = new if label in {"gpr_decoded_interaction", "maba_style", "weight_reconstruction"} else old
         suffix_vqa = "vqa_blackwell"
         suffix_pope = "pope_blackwell"
         vqa = read(location / f"lfm1p6_{label}_{suffix_vqa}.vqa.metrics.json")
@@ -126,7 +126,7 @@ def main() -> None:
         tag = f"lfm1p6_random_seed_{seed}_rec1k_official_blackwell"
         random_maps.append(load_jsonl(old / f"{tag}.rec.jsonl"))
         random_rec.append(read(old / f"{tag}.rec.metrics.json")["acc_iou_0_5"])
-    primary = row_maps["gcq_additive_pilot"]
+    primary = row_maps["gpr_additive_pilot"]
     contrasts = {
         f"primary_vs_{label}": clustered_delta(
             row_maps[label], primary, images, args.resamples, args.seed + 100 + index
@@ -146,7 +146,7 @@ def main() -> None:
         "revision": "919fde3d022e3f90a4716006f993938ee8c2eb97",
         "budget": {"added_bytes": 31_457_280, "added_mib": 30.0},
         "recovery_denominator": denominator,
-        "headline_primary": "gcq_additive_pilot",
+        "headline_primary": "gpr_additive_pilot",
         "decoded_rerank_verdict": "did_not_improve_heldout_REC",
         "arms": arms, "general_capability": general,
         "random_distribution": random_summary, "direct_contrasts": contrasts,
@@ -167,9 +167,9 @@ def main() -> None:
         rows1.append(f"| {name} | {mib:.2f} | {100*rec['acc_iou_0_5']:.2f} | "
                      f"{rec['mean_giou']:.4f} | {100*rec['parse_fail']:.2f}% | "
                      f"{100*vqa['accuracy']:.2f} | {100*pope['accuracy']:.2f} |")
-    primary_arm = arms["gcq_additive_pilot"]
-    primary_general = general["gcq_additive_pilot"]
-    rows1.append(f"| primary GCQ W4/W8 | 524.00 | {100*primary_arm['rec']:.2f} | "
+    primary_arm = arms["gpr_additive_pilot"]
+    primary_general = general["gpr_additive_pilot"]
+    rows1.append(f"| primary GPR W4/W8 | 524.00 | {100*primary_arm['rec']:.2f} | "
                  f"{primary_arm['mean_giou']:.4f} | {100*primary_arm['parse_fail']:.2f}% | "
                  f"{100*primary_general['vqa']:.2f} | {100*primary_general['pope']:.2f} |")
     lines = [
@@ -203,7 +203,7 @@ def main() -> None:
                  f"{100*(random_summary['mean_rec']-w4_metric['acc_iou_0_5']):+.2f} | "
                  f"{random_summary['mean_recovery_percent']:.1f}% | "
                  f"seed range {100*random_summary['min_rec']:.2f}-{100*random_summary['max_rec']:.2f} REC | -- |")
-    lines.extend(["", "## Direct contrasts for primary additive GCQ", "",
+    lines.extend(["", "## Direct contrasts for primary additive GPR", "",
                   "| Contrast | REC difference | image-clustered 95% CI |",
                   "|---|---:|---:|"])
     for key, value in contrasts.items():

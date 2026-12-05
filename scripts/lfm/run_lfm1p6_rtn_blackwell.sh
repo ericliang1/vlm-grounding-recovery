@@ -2,11 +2,11 @@
 set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-LFM=$GCQ_ROOT/experiments/lfm
-OUT=$GCQ_RUNS/lfm1p6_blackwell
+LFM=$GPR_ROOT/experiments/lfm
+OUT=$GPR_RUNS/lfm1p6_blackwell
 MODEL=LiquidAI/LFM2.5-VL-1.6B
 REVISION=919fde3d022e3f90a4716006f993938ee8c2eb97
-INVENTORY=$GCQ_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
+INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
 mkdir -p "$OUT"
 
 if [ "$(nvidia-smi --query-gpu=name --format=csv,noheader | grep -c 'RTX PRO 6000 Blackwell')" -ne 2 ]; then

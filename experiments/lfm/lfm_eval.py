@@ -35,7 +35,7 @@ from lfm_modules import inventory
 
 MODEL = "LiquidAI/LFM2.5-VL-450M"
 REVISION = "fc6221ca597f3315e4f82fc2df606783267b34ba"
-DATA = Path("/projectnb/rise-tower/eric1/GCQ/data")
+DATA = Path("/projectnb/rise-tower/eric1/GPR/data")
 SUBSETS = Path(__file__).resolve().parents[2] / "data" / "subsets"
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
 
@@ -201,7 +201,7 @@ def main() -> int:
                     help="optional REC JSON manifest; use only for training/profiling runs")
     ap.add_argument("--rec-prompt-style", choices=("short", "official"), default="short")
     ap.add_argument("--device", default="cuda:0")
-    ap.add_argument("--out-dir", default="/projectnb/rise-tower/eric1/GCQ/runs")
+    ap.add_argument("--out-dir", default="/projectnb/rise-tower/eric1/GPR/runs")
     ap.add_argument("--rtn-bits", type=int, choices=(0, 3, 4, 8), default=0,
                     help="groupwise symmetric decoder RTN QDQ; 0 leaves the model at BF16")
     ap.add_argument("--group", type=int, default=128)

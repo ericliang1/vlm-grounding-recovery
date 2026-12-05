@@ -2,12 +2,12 @@
 set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-LFM=$GCQ_ROOT/experiments/lfm
-PLANS=$GCQ_RUNS/lfm1p6_blackwell/allocations
-OUT=$GCQ_RUNS/lfm1p6_blackwell/allocation_eval
+LFM=$GPR_ROOT/experiments/lfm
+PLANS=$GPR_RUNS/lfm1p6_blackwell/allocations
+OUT=$GPR_RUNS/lfm1p6_blackwell/allocation_eval
 MODEL=LiquidAI/LFM2.5-VL-1.6B
 REVISION=919fde3d022e3f90a4716006f993938ee8c2eb97
-INVENTORY=$GCQ_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
+INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
 mkdir -p "$OUT"
 
 mapfile -t plans < <(find "$PLANS" -maxdepth 1 -type f -name '*.json' | sort)

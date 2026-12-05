@@ -14,8 +14,8 @@ COPY . /app
 # `make run` mounts the run store (images, VQAv2/POPE files, HF cache, outputs) at /store
 ENV PYTHONPATH=/app:/app/experiments/qwen \
     PYT=python \
-    GCQ_STORE=/store \
-    GCQ_DATA=/store/data \
-    GCQ_RUNS=/store/runs \
+    GPR_STORE=/store \
+    GPR_DATA=/store/data \
+    GPR_RUNS=/store/runs \
     HF_HOME=/store/hf_cache \
     TOKENIZERS_PARALLELISM=false

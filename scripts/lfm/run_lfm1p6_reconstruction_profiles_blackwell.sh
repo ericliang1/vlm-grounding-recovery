@@ -2,10 +2,10 @@
 set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-LFM=$GCQ_ROOT/experiments/lfm
-ROOT=$GCQ_RUNS/lfm1p6_blackwell/reconstruction_profile
-MANIFEST=$GCQ_RUNS/gcq_upgrade/data/gcq_vqa_control_train_512.json
-INVENTORY=$GCQ_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
+LFM=$GPR_ROOT/experiments/lfm
+ROOT=$GPR_RUNS/lfm1p6_blackwell/reconstruction_profile
+MANIFEST=$GPR_RUNS/gpr_upgrade/data/gpr_vqa_control_train_512.json
+INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
 mkdir -p "$ROOT"
 
 run_slice() {

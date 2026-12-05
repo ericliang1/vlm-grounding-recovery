@@ -24,7 +24,7 @@ def main() -> None:
     parser.add_argument(
         "--base",
         type=Path,
-        default=Path(os.environ.get("GCQ_RUNS", "/projectnb/rise-tower/eric1/GCQ/runs")) / "lfm1p6_11mib",
+        default=Path(os.environ.get("GPR_RUNS", "/projectnb/rise-tower/eric1/GPR/runs")) / "lfm1p6_11mib",
     )
     parser.add_argument("--hardware", default="l40s")
     args = parser.parse_args()
@@ -44,9 +44,9 @@ def main() -> None:
         raise ValueError("BF16-to-W4 recovery denominator must be positive")
 
     arms = {
-        "GCQ": (
-            args.base / "allocations/gcq_additive_pilot.json",
-            "lfm1p6_11mib_gcq",
+        "GPR": (
+            args.base / "allocations/gpr_additive_pilot.json",
+            "lfm1p6_11mib_gpr",
         ),
         "VQA-guided": (
             args.base / "allocations/vqa_guided.json",

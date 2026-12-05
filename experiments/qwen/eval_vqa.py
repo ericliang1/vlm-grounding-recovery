@@ -1,9 +1,9 @@
-"""VQAv2 + POPE evaluation harness for GCQ (general-capability constraints).
+"""VQAv2 + POPE evaluation harness for GPR (general-capability constraints).
 
 VQAv2 uses official answer normalization and leave-one-annotator-out soft
 accuracy on the frozen 5k subset. POPE requires an explicit leading yes/no;
 malformed generations are counted as incorrect and reported separately.
-Writes rows to $GCQ_RUNS/results.csv and per-sample records to $GCQ_RUNS/<tag>.<task>.jsonl.
+Writes rows to $GPR_RUNS/results.csv and per-sample records to $GPR_RUNS/<tag>.<task>.jsonl.
 
 Usage:
   python eval_vqa.py --model Qwen/Qwen3-VL-2B-Instruct --tag bf16 --task vqa [--start N] [--limit N] [--blank-image]
@@ -11,7 +11,7 @@ Usage:
 """
 import os, re, json, csv, time, argparse
 import torch
-import gcq_patches; gcq_patches.apply_fast_patch_embed()
+import gpr_patches; gpr_patches.apply_fast_patch_embed()
 from transformers import AutoModelForImageTextToText, AutoProcessor
 from PIL import Image
 from recovery_utils import BASE_REVISION, sha256_file
@@ -145,10 +145,10 @@ def main():
     ap.add_argument("--a8", action="store_true", help="simulated 8-bit dynamic activation quant on LLM linears")
     ap.add_argument("--max-pixels", type=int, default=1003520)
     ap.add_argument("--promote-file", default="")
-    ap.add_argument("--adapter-dir", default="", help="GCQ recovery adapter; attached after base quantization")
+    ap.add_argument("--adapter-dir", default="", help="GPR recovery adapter; attached after base quantization")
     args = ap.parse_args()
 
-    data_dir = os.environ["GCQ_DATA"]; runs_dir = os.environ["GCQ_RUNS"]
+    data_dir = os.environ["GPR_DATA"]; runs_dir = os.environ["GPR_RUNS"]
     os.makedirs(runs_dir, exist_ok=True)
 
     input_paths = []

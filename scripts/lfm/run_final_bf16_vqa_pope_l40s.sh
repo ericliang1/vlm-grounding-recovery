@@ -3,9 +3,9 @@ set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
 
-ROOT=$GCQ_ROOT
-FINAL_OUT=/projectnb/rise-tower/eric1/GCQ/runs/final_bf16_l40s_20260826
-LOCAL_HF=${TMPDIR:?TMPDIR must point to the allocated node-local scratch}/gcq_bf16_hf_cache
+ROOT=$GPR_ROOT
+FINAL_OUT=/projectnb/rise-tower/eric1/GPR/runs/final_bf16_l40s_20260826
+LOCAL_HF=${TMPDIR:?TMPDIR must point to the allocated node-local scratch}/gpr_bf16_hf_cache
 QWEN_MODEL=Qwen/Qwen3-VL-2B-Instruct
 QWEN_REVISION=89644892e4d85e24eaac8bacfd4f463576704203
 LFM_MODEL=LiquidAI/LFM2.5-VL-1.6B
@@ -23,9 +23,9 @@ export HF_HOME=$LOCAL_HF
 echo "[$(date -Is)] host=$(hostname) CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"
 nvidia-smi --query-gpu=index,name,memory.total,memory.used,driver_version --format=csv,noheader
 
-# Qwen's evaluator writes to GCQ_RUNS. Keep this rerun separate from every
+# Qwen's evaluator writes to GPR_RUNS. Keep this rerun separate from every
 # historical result so no frozen artifact can be overwritten.
-export GCQ_RUNS=$FINAL_OUT
+export GPR_RUNS=$FINAL_OUT
 
 run_qwen() {
   local task=$1 suffix=$2

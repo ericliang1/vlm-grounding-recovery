@@ -10,7 +10,7 @@ produces 1,500 VQA examples per replay group and 12,000 examples in total.
 Question selection is deterministic and independent of archive ordering.  For
 each image, candidates are ranked by::
 
-    SHA256("gcq-vqa-replay-v1\\0{seed}\\0{image_id}\\0{question_id}")
+    SHA256("gpr-vqa-replay-v1\\0{seed}\\0{image_id}\\0{question_id}")
 
 with ``question_id`` as an explicit (effectively unreachable) tie-breaker.  The
 minimum-ranked question is selected.  Output order follows the frozen parent
@@ -41,7 +41,7 @@ EXPECTED_OUTPUT_EXAMPLES = 12_000
 EXPECTED_VQA_TRAIN_QUESTIONS = 443_757
 REPLAY_GROUPS = ("refcoco", "refcocoplus", "refcocog", "coco_detection")
 VQA_PROMPT_SUFFIX = " Answer with a single word or phrase."
-SELECTION_NAMESPACE = "gcq-vqa-replay-v1"
+SELECTION_NAMESPACE = "gpr-vqa-replay-v1"
 
 QUESTIONS_ARCHIVE = {
     "file_name": "v2_Questions_Train_mscoco.zip",
@@ -203,7 +203,7 @@ def select_vqa_rows(
 
 
 def parse_args() -> argparse.Namespace:
-    data_dir = Path(os.environ.get("GCQ_DATA", "data"))
+    data_dir = Path(os.environ.get("GPR_DATA", "data"))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out-dir", type=Path, default=data_dir / "subsets")
@@ -326,7 +326,7 @@ def main() -> None:
     output_hash = sha256_bytes(output_bytes)
     metadata = {
         "schema_version": 1,
-        "dataset": "GCQ balanced grounding + VQAv2 train replay",
+        "dataset": "GPR balanced grounding + VQAv2 train replay",
         "seed": args.seed,
         "selection_algorithm": (
             f"minimum SHA256({SELECTION_NAMESPACE}\\0seed\\0image_id\\0question_id), "

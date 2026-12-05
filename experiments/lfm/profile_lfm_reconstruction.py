@@ -28,7 +28,7 @@ from lfm_eval import apply_lfm_rtn
 from lfm_modules import inventory
 
 
-DATA = Path("/projectnb/rise-tower/eric1/GCQ/data")
+DATA = Path("/projectnb/rise-tower/eric1/GPR/data")
 MODEL = "LiquidAI/LFM2.5-VL-1.6B"
 REVISION = "919fde3d022e3f90a4716006f993938ee8c2eb97"
 

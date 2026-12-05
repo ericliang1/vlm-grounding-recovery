@@ -1,4 +1,4 @@
-"""Re-score the frozen GCQ upgrade runs with an explicit output-form taxonomy.
+"""Re-score the frozen GPR upgrade runs with an explicit output-form taxonomy.
 
 Nothing is re-generated: every number here comes from the per-sample generations
 already on disk. What changes is the accounting. The frozen harness collapsed
@@ -31,10 +31,10 @@ from tools.qwen import boxparse
 from recovery_utils import precise_iou_score
 
 REPO = Path(__file__).resolve().parents[2]
-RUNS = Path(os.environ.get("GCQ_RUNS", "/projectnb/rise-tower/eric1/GCQ/runs"))
-UPG = RUNS / "gcq_upgrade"
+RUNS = Path(os.environ.get("GPR_RUNS", "/projectnb/rise-tower/eric1/GPR/runs"))
+UPG = RUNS / "gpr_upgrade"
 SUBSET = REPO / "data" / "subsets" / "rec_eval_refcoco_val_1k.json"
-PROBE = UPG / "data" / "gcq_profile_decode_train_512.json"
+PROBE = UPG / "data" / "gpr_profile_decode_train_512.json"
 
 POLICY_ORDER = ("strict", "schema", "salvage")
 MISS_GIOU = -1.0  # the frozen convention for an unparseable generation
@@ -42,10 +42,10 @@ MISS_GIOU = -1.0  # the frozen convention for an unparseable generation
 ARMS = [
     ("BF16", "upg_BF16_rec1k"),
     ("all_w4", "upg_all_w4_rec1k"),
-    ("gcq_primary", "upg_gcq_primary_rec1k"),
+    ("gpr_primary", "upg_gpr_primary_rec1k"),
     ("vqa_driven", "upg_vqa_driven_rec1k"),
     ("maba_style_additive", "upg_maba_style_additive_rec1k"),
-    ("additive_gcq", "upg_additive_gcq_rec1k"),
+    ("additive_gpr", "upg_additive_gpr_rec1k"),
     ("historical_coarse", "upg_historical_coarse_rec1k"),
 ] + [(f"random_seed_{i:02d}", f"upg_random_seed_20260817{i:02d}_rec1k") for i in range(1, 11)] + [
     ("diag_gptqown_w4", "diag_gptqown_w4_rec1k"),
@@ -290,18 +290,18 @@ def main():
     for policy in POLICY_ORDER:
         boot[policy] = {}
         for metric in ("rec", "giou", "precise_iou"):
-            gcq = per_example_series(scored["gcq_primary"], policy, metric)
+            gpr = per_example_series(scored["gpr_primary"], policy, metric)
             entry = {}
             for other in ["all_w4", "diag_gptqown_w4", "vqa_driven", "historical_coarse",
-                          "maba_style_additive", "additive_gcq"] + RANDOM_ARMS:
-                entry[f"gcq_minus_{other}"] = clustered_bootstrap(
-                    gcq, per_example_series(scored[other], policy, metric),
+                          "maba_style_additive", "additive_gpr"] + RANDOM_ARMS:
+                entry[f"gpr_minus_{other}"] = clustered_bootstrap(
+                    gpr, per_example_series(scored[other], policy, metric),
                     image_by_uid, resamples=args.resamples)
             # against the mean of the ten random seeds, uid by uid
             rand = [per_example_series(scored[r], policy, metric) for r in RANDOM_ARMS]
-            rand_mean = {uid: sum(s[uid] for s in rand) / len(rand) for uid in gcq}
-            entry["gcq_minus_random_mean"] = clustered_bootstrap(
-                gcq, rand_mean, image_by_uid, resamples=args.resamples)
+            rand_mean = {uid: sum(s[uid] for s in rand) / len(rand) for uid in gpr}
+            entry["gpr_minus_random_mean"] = clustered_bootstrap(
+                gpr, rand_mean, image_by_uid, resamples=args.resamples)
             boot[policy][metric] = entry
         print(f"  {policy} done", flush=True)
     json.dump(boot, open(out / "bootstrap.json", "w"), indent=2)
@@ -310,7 +310,7 @@ def main():
     if not args.skip_beam:
         print("re-ranking beam states ...", flush=True)
         probe_gt = probe_ground_truth()
-        winner = json.load(open(UPG / "gcq_primary.json"))
+        winner = json.load(open(UPG / "gpr_primary.json"))
         winner_members = sorted(winner["state"]["members"])
         beam_rows = []
         files = sorted(glob.glob(str(UPG / "beam_decodes" / "*.jsonl")))

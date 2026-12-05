@@ -2,12 +2,12 @@
 set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-LFM=$GCQ_ROOT/experiments/lfm
-PLANS=$GCQ_RUNS/lfm1p6_blackwell/allocations
-OUT=$GCQ_RUNS/lfm1p6_blackwell/allocation_eval
+LFM=$GPR_ROOT/experiments/lfm
+PLANS=$GPR_RUNS/lfm1p6_blackwell/allocations
+OUT=$GPR_RUNS/lfm1p6_blackwell/allocation_eval
 MODEL=LiquidAI/LFM2.5-VL-1.6B
 REVISION=919fde3d022e3f90a4716006f993938ee8c2eb97
-INVENTORY=$GCQ_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
+INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
 
 worker() {
   local gpu=$1
@@ -27,9 +27,9 @@ worker() {
   done
 }
 
-worker 0 all_attention vqa gcq_additive_pilot vqa vqa_guided pope \
+worker 0 all_attention vqa gpr_additive_pilot vqa vqa_guided pope \
   > "$OUT/constraints_gpu0.log" 2>&1 & p0=$!
-worker 1 vqa_guided vqa all_attention pope gcq_additive_pilot pope \
+worker 1 vqa_guided vqa all_attention pope gpr_additive_pilot pope \
   > "$OUT/constraints_gpu1.log" 2>&1 & p1=$!
 status=0
 wait "$p0" || status=1

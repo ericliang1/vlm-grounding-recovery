@@ -2,17 +2,17 @@
 set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
-LFM=$GCQ_ROOT/experiments/lfm
-BASE=$GCQ_RUNS/lfm1p6_blackwell
+LFM=$GPR_ROOT/experiments/lfm
+BASE=$GPR_RUNS/lfm1p6_blackwell
 CONTROLS=$BASE/reconstruction_controls
 ALLOC=$BASE/allocations
 OUT=$BASE/remaining_eval
 MODEL=LiquidAI/LFM2.5-VL-1.6B
 REVISION=919fde3d022e3f90a4716006f993938ee8c2eb97
-INVENTORY=$GCQ_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
+INVENTORY=$GPR_ROOT/configs/lfm/lfm1p6_candidate_inventory.json
 mkdir -p "$OUT"
 plans=(
-  "$ALLOC/gcq_decoded_interaction.json"
+  "$ALLOC/gpr_decoded_interaction.json"
   "$CONTROLS/maba_style.json"
   "$CONTROLS/weight_reconstruction.json"
 )
@@ -40,7 +40,7 @@ run_task() {
 }
 
 # REC for the three frozen arms first.
-run_task 0 "${plans[0]}" rec rec1k_official_blackwell 16 > "$OUT/gcq_rec.log" 2>&1 & p0=$!
+run_task 0 "${plans[0]}" rec rec1k_official_blackwell 16 > "$OUT/gpr_rec.log" 2>&1 & p0=$!
 run_task 1 "${plans[1]}" rec rec1k_official_blackwell 16 > "$OUT/maba_rec.log" 2>&1 & p1=$!
 wait "$p0"; wait "$p1"
 run_task 0 "${plans[2]}" rec rec1k_official_blackwell 16 > "$OUT/reconstruction_rec.log" 2>&1

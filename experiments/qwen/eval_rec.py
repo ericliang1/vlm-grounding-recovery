@@ -1,10 +1,10 @@
-"""REC (referring-expression comprehension) evaluation harness for GCQ.
+"""REC (referring-expression comprehension) evaluation harness for GPR.
 
 Scores a Qwen3-VL model (BF16, quantized, or quantized+adapter) on a frozen subset:
   acc@IoU0.5, mean GIoU, precise-IoU AUC, parse-failure rate, and balanced
   relative-area quartiles (absolute COCO-size bins are retained as secondary).
-Writes one CSV row to $GCQ_RUNS/results.csv and per-sample records to
-$GCQ_RUNS/<tag>.rec.jsonl. Greedy decoding; deterministic.
+Writes one CSV row to $GPR_RUNS/results.csv and per-sample records to
+$GPR_RUNS/<tag>.rec.jsonl. Greedy decoding; deterministic.
 
 Usage:
   python eval_rec.py --model Qwen/Qwen3-VL-2B-Instruct --subset rec_eval_refcoco_val_1k \
@@ -12,7 +12,7 @@ Usage:
 """
 import os, re, io, json, csv, time, argparse
 import torch
-import gcq_patches; gcq_patches.apply_fast_patch_embed()
+import gpr_patches; gpr_patches.apply_fast_patch_embed()
 from transformers import AutoModelForImageTextToText, AutoProcessor
 from PIL import Image
 from recovery_utils import BASE_REVISION, IOU_THRESHOLDS
@@ -107,10 +107,10 @@ def main():
     ap.add_argument("--a8", action="store_true", help="simulated 8-bit dynamic activation quant on LLM linears")
     ap.add_argument("--max-pixels", type=int, default=1003520, help="1280*28*28, Qwen-standard eval cap; identical for ALL configs")
     ap.add_argument("--promote-file", default="", help="JSON {substrings:[], bits:8}: promote these modules during RTN")
-    ap.add_argument("--adapter-dir", default="", help="GCQ recovery adapter; attached after base quantization")
+    ap.add_argument("--adapter-dir", default="", help="GPR recovery adapter; attached after base quantization")
     args = ap.parse_args()
 
-    data_dir = os.environ["GCQ_DATA"]; runs_dir = os.environ["GCQ_RUNS"]
+    data_dir = os.environ["GPR_DATA"]; runs_dir = os.environ["GPR_RUNS"]
     os.makedirs(runs_dir, exist_ok=True)
     with open(os.path.join(data_dir, "subsets", args.subset + ".json")) as f:
         recs = json.load(f)

@@ -1,7 +1,6 @@
 # Python
 __pycache__/
 *.py[cod]
-.pytest_cache/
 .ruff_cache/
 *.egg-info/
 
@@ -10,5 +9,5 @@ __pycache__/
 .vscode/
 .idea/
 
-# Experiment outputs live under $GCQ_RUNS, never in the tree
+# Experiment outputs live under $GPR_RUNS, never in the tree
 runs/

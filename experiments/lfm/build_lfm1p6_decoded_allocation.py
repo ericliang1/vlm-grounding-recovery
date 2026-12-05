@@ -92,7 +92,7 @@ def main() -> None:
         raise AssertionError((actual, args.target_bytes))
     payload = {
         "schema_version": 1,
-        "label": "gcq_decoded_additive",
+        "label": "gpr_decoded_additive",
         "status": "frozen_from_training_only_decoded_profile_before_heldout_evaluation",
         "definition": f"exact-cost knapsack maximizing summed singleton decoded {args.objective} gain",
         "base_bits": 4,

@@ -55,7 +55,7 @@ def main() -> None:
     winner = ranked[0]
     payload = {
         "schema_version": 1,
-        "label": "gcq_decoded_interaction",
+        "label": "gpr_decoded_interaction",
         "status": "frozen_after_training_only_image_disjoint_decoded_reranking_before_heldout_evaluation",
         "definition": "best combined exact-cost configuration by mean GIoU on the disjoint decoded search split",
         "base_bits": 4,

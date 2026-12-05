@@ -87,7 +87,7 @@ def main():
     ap.add_argument("--jsonl", nargs="*", default=[])
     ap.add_argument(
         "--image-root",
-        default=os.path.join(os.environ.get("GCQ_DATA", "data"), "images"),
+        default=os.path.join(os.environ.get("GPR_DATA", "data"), "images"),
     )
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--retries", type=int, default=3)

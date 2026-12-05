@@ -1,20 +1,20 @@
 #!/bin/bash -l
 #$ -P rise-tower
-#$ -N gcq-bf16-final
+#$ -N gpr-bf16-final
 #$ -q rp6k
 #$ -l gpus=1
 #$ -l gpu_t=RTXP6000
 #$ -l h_rt=02:00:00
 #$ -pe omp 4
 #$ -j y
-#$ -o /projectnb/rise-tower/eric1/GCQ/runs/final_bf16_blackwell_20260825/job.log
+#$ -o /projectnb/rise-tower/eric1/GPR/runs/final_bf16_blackwell_20260825/job.log
 
 set -euo pipefail
 
 source /usr4/spclpgm/eric1/vlm-grounding-recovery/env.sh
 
-ROOT=$GCQ_ROOT
-FINAL_OUT=/projectnb/rise-tower/eric1/GCQ/runs/final_bf16_blackwell_20260825
+ROOT=$GPR_ROOT
+FINAL_OUT=/projectnb/rise-tower/eric1/GPR/runs/final_bf16_blackwell_20260825
 QWEN_MODEL=Qwen/Qwen3-VL-2B-Instruct
 QWEN_REVISION=89644892e4d85e24eaac8bacfd4f463576704203
 LFM_MODEL=LiquidAI/LFM2.5-VL-1.6B
@@ -31,9 +31,9 @@ fi
 echo "[$(date -Is)] host=$(hostname) CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"
 nvidia-smi --query-gpu=index,name,memory.total,driver_version --format=csv,noheader
 
-# eval_vqa.py writes to GCQ_RUNS. Redirect this reproducibility rerun into its
+# eval_vqa.py writes to GPR_RUNS. Redirect this reproducibility rerun into its
 # own directory so the frozen historical artifacts are never overwritten.
-export GCQ_RUNS=$FINAL_OUT
+export GPR_RUNS=$FINAL_OUT
 
 run_qwen() {
   local task=$1 suffix=$2

@@ -22,7 +22,7 @@ def canonical_sha256(value: object) -> str:
 
 
 def _rank(seed: int, row_id: str, text_sha256: str) -> str:
-    return hashlib.sha256(f"gcq-gptq-calibration-v1\0{seed}\0{row_id}\0{text_sha256}".encode()).hexdigest()
+    return hashlib.sha256(f"gpr-gptq-calibration-v1\0{seed}\0{row_id}\0{text_sha256}".encode()).hexdigest()
 
 
 def build_calibration_manifest(
@@ -107,7 +107,7 @@ def build_calibration_manifest(
             "fingerprint": dataset_fingerprint,
         },
         "selection": {
-            "namespace": "gcq-gptq-calibration-v1",
+            "namespace": "gpr-gptq-calibration-v1",
             "seed": seed,
             "rule": "SHA-256 rank of immutable row ID and text hash; concatenate with EOS; cut exact prefix",
             "source_rows": sources,

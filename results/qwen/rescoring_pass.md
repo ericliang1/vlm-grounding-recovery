@@ -50,17 +50,17 @@ Two traps worth recording, both caught by `test_boxparse.py`:
 | arm | strict | schema | salvage | pf strict | pf schema |
 |---|---|---|---|---|---|
 | BF16 | 89.0 | 89.0 | 89.0 | 0.0 | 0.0 |
-| **gcq_primary** | **84.6** | **85.7** | **85.7** | 2.4 | 0.9 |
+| **gpr_primary** | **84.6** | **85.7** | **85.7** | 2.4 | 0.9 |
 | all_w4 | 70.9 | 78.3 | 79.4 | 18.5 | 6.4 |
 | vqa_driven | 82.3 | 84.3 | 84.3 | 4.9 | 1.6 |
 | maba_style_additive | 75.7 | 84.6 | 84.6 | 12.1 | 1.1 |
 | historical_coarse | 72.8 | 80.4 | 80.5 | 14.9 | 5.1 |
-| additive_gcq | 59.9 | 79.9 | 79.9 | 30.8 | 5.2 |
+| additive_gpr | 59.9 | 79.9 | 79.9 | 30.8 | 5.2 |
 | random seeds, mean | 68.1 | 82.8 | 82.9 | 21.2 | 2.8 |
 | random seeds, range | 47.7–81.0 | 76.3–85.5 | 76.5–85.5 | 6.6–44.6 | 0.5–8.2 |
 | diag_gptqown_w4 | 82.0 | 82.0 | 82.0 | 0.2 | 0.2 |
 
-Recovery of the W4 loss, `(gcq − w4) / (bf16 − w4)`:
+Recovery of the W4 loss, `(gpr − w4) / (bf16 − w4)`:
 
 | policy | recovery |
 |---|---|
@@ -76,7 +76,7 @@ shrinks with the numerator — the BF16-to-W4 headroom falls from 18.1 to 10.7
 points — so the recovery ratio is more stable than the underlying effect and
 should never be quoted without the absolute gap beside it.
 
-## Result 2 — with format compliance held fixed, GCQ is not distinguishable from the random controls
+## Result 2 — with format compliance held fixed, GPR is not distinguishable from the random controls
 
 `out/conditional.csv`. Two conditionings, both post-treatment and therefore
 suggestive rather than decisive:
@@ -84,16 +84,16 @@ suggestive rather than decisive:
 | arm | acc given a box exists | acc on the 311 examples every arm parsed strictly |
 |---|---|---|
 | BF16 | 89.0 | 90.0 |
-| gcq_primary | 86.5 | 87.5 |
+| gpr_primary | 86.5 | 87.5 |
 | all_w4 | 83.7 | 86.5 |
 | random_seed_04 | 85.5 | **87.5** |
 | random_seed_03 | 84.9 | 87.1 |
-| additive_gcq | 84.3 | 87.1 |
+| additive_gpr | 84.3 | 87.1 |
 | historical_coarse | 84.7 | 85.9 |
 | diag_gptqown_w4 | 82.2 | **81.0** |
 
-On the common subset every promoted arm lands in 85.9–87.5 and GCQ ties
-`random_seed_04` exactly. Whatever GCQ is protecting, on examples where all arms
+On the common subset every promoted arm lands in 85.9–87.5 and GPR ties
+`random_seed_04` exactly. Whatever GPR is protecting, on examples where all arms
 produced a well-formed box it is not measurably better placement.
 
 The `diag_gptqown_w4` row is the interesting one: it is *format-clean* (0.2 % pf)
@@ -109,15 +109,15 @@ the convention already used by `experiments/qwen/bootstrap_rec.py`. REC points:
 
 | contrast | strict | schema |
 |---|---|---|
-| GCQ − uniform W4 | +13.70 [+10.24, +17.26] ✓ | +7.40 [+4.91, +9.91] ✓ |
-| GCQ − random mean | +16.55 [+14.16, +19.05] ✓ | +2.93 [+1.59, +4.27] ✓ |
-| GCQ − diag_gptqown_w4 | +2.60 [+0.00, +5.09] | +3.70 [+1.34, +6.01] ✓ |
-| GCQ − vqa_driven | +2.30 [+0.31, +4.29] ✓ | +1.40 [−0.10, +2.94] ✗ |
-| GCQ − maba_style_additive | +8.90 [+5.68, +12.30] ✓ | +1.10 [−0.41, +2.64] ✗ |
-| GCQ − historical_coarse | +11.80 [+8.91, +14.88] ✓ | +5.30 [+3.16, +7.57] ✓ |
+| GPR − uniform W4 | +13.70 [+10.24, +17.26] ✓ | +7.40 [+4.91, +9.91] ✓ |
+| GPR − random mean | +16.55 [+14.16, +19.05] ✓ | +2.93 [+1.59, +4.27] ✓ |
+| GPR − diag_gptqown_w4 | +2.60 [+0.00, +5.09] | +3.70 [+1.34, +6.01] ✓ |
+| GPR − vqa_driven | +2.30 [+0.31, +4.29] ✓ | +1.40 [−0.10, +2.94] ✗ |
+| GPR − maba_style_additive | +8.90 [+5.68, +12.30] ✓ | +1.10 [−0.41, +2.64] ✗ |
+| GPR − historical_coarse | +11.80 [+8.91, +14.88] ✓ | +5.30 [+3.16, +7.57] ✓ |
 | vs 10 individual random seeds | 10/10 significant | **5/10 significant** |
 
-Under strict scoring GCQ beats every control decisively. Under schema scoring it
+Under strict scoring GPR beats every control decisively. Under schema scoring it
 beats uniform W4 and the random *mean*, is indistinguishable from both principled
 allocators (VQA-driven, MABA-style), and is indistinguishable from half the
 individual random seeds. The seed-to-seed standard deviation on corrected
@@ -127,7 +127,7 @@ sigma of allocation-choice noise.
 ## Result 4 — the beam objective, and a cheaper allocation
 
 `out/beam_ranking.csv`, all 649 states re-scored. The beam maximized eight-cell
-macro GIoU with `-1.0` assigned on parse failure (`experiments/qwen/eval_gcq_plan.py:568`),
+macro GIoU with `-1.0` assigned on parse failure (`experiments/qwen/eval_gpr_plan.py:568`),
 so a recovered parse is worth up to a 1.78 GIoU swing:
 
 | policy | all-W4 baseline | frozen winner | gain | winner rank | best state |
@@ -156,10 +156,10 @@ score.**
 
 **The v1 results are clean.** Every v1 REC row in
 `results/qwen/results_snapshot.csv` has `parse_fail` between 0.0000 and 0.0050,
-including `w4rtn_rec1k` (84.5, pf 0.0000), `gcq_b425_rec1k` (86.6, pf 0.0000) and
+including `w4rtn_rec1k` (84.5, pf 0.0000), `gpr_b425_rec1k` (86.6, pf 0.0000) and
 the full testA/testB confirmations (pf ≤ 0.0021). The v1 numbers are not touched
 by any of this and remain reportable as they stand. Two exceptions worth noting:
-the W3 rows are at pf = 1.0000 (that collapse is real), and `gcqGPTQ_b425_rec1k`
+the W3 rows are at pf = 1.0000 (that collapse is real), and `gprGPTQ_b425_rec1k`
 — the anomalous "promotion does not transfer to GPTQ" arm, 84.2 vs uniform 85.4 —
 sits at pf 0.0280, the same signature. That anomaly is worth re-checking with the
 corrected parser before it is written up as a finding.
@@ -182,7 +182,7 @@ rather than a schema match. The 1.5-point non-inferiority result stands.
 identical strict `bbox_2d` regex via `findall`, logs no parse-fail column, and
 `*.odinw.jsonl` records only `{ds, cat, area, matched}` per ground-truth box —
 the raw generations were never kept. The held-out F1 result (BF16 0.654 / W4
-0.582 / GCQ 0.626) carries the same potential confound with no way to check it
+0.582 / GPR 0.626) carries the same potential confound with no way to check it
 short of a re-run.
 
 ## Recommended next steps
@@ -190,11 +190,11 @@ short of a re-run.
 1. Report REC with a parse-fail column permanently, and split it into
    "recoverable schema drift" and "no box emitted". They are different failures
    and only the second is a localization failure.
-2. Re-check `gcqGPTQ_b425_rec1k` (pf 2.8 %) before the "promotion does not
+2. Re-check `gprGPTQ_b425_rec1k` (pf 2.8 %) before the "promotion does not
    transfer to GPTQ" finding is written up.
 3. Diff the candidate bank's W4 tensors against a direct quantization of the same
    source weights. The bank is on disk at
-   `runs/gcq_upgrade/gptq_projection_candidates/tensors/` (2.1 GB) with per-row
+   `runs/gpr_upgrade/gptq_projection_candidates/tensors/` (2.1 GB) with per-row
    `source_weight_sha256` / `w4_sha256` / `qdq_sha256` in `manifest.json`, so this
    is a CPU-only check. Recipe reads clean (symmetric signed absmax, group 128,
    block 128, percdamp 0.01, fp16 scales), so if the tensors reconstruct correctly

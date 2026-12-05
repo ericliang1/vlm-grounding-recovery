@@ -3,16 +3,16 @@
 Sources
   runs/results.csv                             REC / VQA / POPE per tag
   runs/*.pope.metrics.json                     POPE per-variant breakdown
-  runs/gcq_upgrade/memory_audit.json           exact packed bytes, CPU-only audit
-  runs/gcq_upgrade/comparison_scores_full.json probe macro-GIoU (job 7227181)
+  runs/gpr_upgrade/memory_audit.json           exact packed bytes, CPU-only audit
+  runs/gpr_upgrade/comparison_scores_full.json probe macro-GIoU (job 7227181)
   results/qwen/arms.csv                           format-tolerant re-score
 """
 import os
 import csv, json
 from pathlib import Path
 
-RUNS = Path(os.environ.get("GCQ_RUNS", "/projectnb/rise-tower/eric1/GCQ/runs")); UPG = RUNS / "gcq_upgrade"
-OUT = Path(__file__).resolve().parents[1] / "results" / "qwen"
+RUNS = Path(os.environ.get("GPR_RUNS", "/projectnb/rise-tower/eric1/GPR/runs")); UPG = RUNS / "gpr_upgrade"
+OUT = Path(__file__).resolve().parents[2] / "results" / "qwen"
 
 mast = {r["arm"]: r for r in csv.DictReader(open(UPG / "master_table.csv"))}
 audit = json.load(open(UPG / "memory_audit.json"))
@@ -40,8 +40,8 @@ def pope_variants(tag):
         out[name] = (100 * acc, 100 * f1, d.get("malformed", 0))
     return out
 
-ORDER = ["BF16", "all_w4", "gcq_primary", "gcq_secondary_b4_25", "vqa_driven",
-         "maba_style_additive", "additive_gcq", "historical_coarse"] + \
+ORDER = ["BF16", "all_w4", "gpr_primary", "gpr_secondary_b4_25", "vqa_driven",
+         "maba_style_additive", "additive_gpr", "historical_coarse"] + \
         [f"random_seed_20260817{i:02d}" for i in range(1, 11)]
 SHORT = {f"random_seed_20260817{i:02d}": f"random_seed_{i:02d}" for i in range(1, 11)}
 TAG = {a: (SHORT.get(a, a)) for a in ORDER}
@@ -80,7 +80,7 @@ for a in ORDER:
       f"{f'{pg:.4f}' if pg is not None else '—'} | {f'{100*ppf:.1f}' if ppf is not None else '—'} | "
       f"{m.get('vqa','—')} | {m.get('pope','—')} |")
 w()
-w("`gcq_secondary_b4_25` has no REC row: its member set is byte-identical to `gcq_primary`, so the "
+w("`gpr_secondary_b4_25` has no REC row: its member set is byte-identical to `gpr_primary`, so the "
   "comparison plan deduplicated them (17 labels -> 16 unique states) and the dev array evaluated the "
   "state once.")
 w()

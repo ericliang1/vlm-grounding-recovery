@@ -30,11 +30,11 @@ from quant_utils import rtn_quant_tensor_
 from lfm_modules import MODEL, REVISION, inventory
 
 
-DATA = Path("/projectnb/rise-tower/eric1/GCQ/data")
+DATA = Path("/projectnb/rise-tower/eric1/GPR/data")
 GROUNDING_PROBE = DATA / "subsets" / "dprobe_refcoco_train_512.json"
 VQA_PROBE = Path(
-    "/projectnb/rise-tower/eric1/GCQ/runs/gcq_upgrade/data/"
-    "gcq_vqa_control_train_512.json"
+    "/projectnb/rise-tower/eric1/GPR/runs/gpr_upgrade/data/"
+    "gpr_vqa_control_train_512.json"
 )
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 REC_PROMPT_SHORT = "Detect {expr}. Return the bounding box in JSON."

@@ -1,7 +1,7 @@
 """Emit the four paper tables from the frozen run logs.
 
 Primary numbers are the pre-registered ones (frozen strict parser, bank
-uniform-W4 anchor, per gcq_upgrade_protocol.json). Parse failure is carried as
+uniform-W4 anchor, per gpr_upgrade_protocol.json). Parse failure is carried as
 its own column throughout, and the format-tolerant re-score sits beside it as a
 robustness column rather than replacing anything.
 """
@@ -9,10 +9,10 @@ from __future__ import annotations
 import csv, json, sys
 from pathlib import Path
 
-RUNS = Path("/projectnb/rise-tower/eric1/GCQ/runs")
-UPG = RUNS / "gcq_upgrade"
-SNAP = Path(__file__).resolve().parents[1] / "results" / "qwen" / "results_snapshot.csv"
-OUT = Path(__file__).resolve().parents[1] / "results" / "qwen"
+RUNS = Path("/projectnb/rise-tower/eric1/GPR/runs")
+UPG = RUNS / "gpr_upgrade"
+SNAP = Path(__file__).resolve().parents[2] / "results" / "qwen" / "results_snapshot.csv"
+OUT = Path(__file__).resolve().parents[2] / "results" / "qwen"
 
 def read_csv(p):
     with open(p, newline="") as f:
@@ -50,12 +50,12 @@ w("All promotion arms hold an identical number of decoder parameters at 8 bits, 
 w()
 w("| arm | promoted modules | promoted params | added bytes | added MiB | decoder payload MiB | avg decoder bits |")
 w("|---|---:|---:|---:|---:|---:|---:|")
-order = ["all_w4", "gcq_primary", "vqa_driven", "maba_style_additive", "additive_gcq",
+order = ["all_w4", "gpr_primary", "vqa_driven", "maba_style_additive", "additive_gpr",
          "random_seed_01", "historical_coarse"]
-label = {"all_w4": "uniform W4 (anchor)", "gcq_primary": "**GCQ (ours)**",
+label = {"all_w4": "uniform W4 (anchor)", "gpr_primary": "**GPR (ours)**",
          "vqa_driven": "VQA-driven", "maba_style_additive": "MABA-style",
-         "additive_gcq": "additive-GCQ", "random_seed_01": "random (×10 seeds)",
-         "historical_coarse": "coarse GCQ v1 *(off-budget control)*"}
+         "additive_gpr": "additive-GPR", "random_seed_01": "random (×10 seeds)",
+         "historical_coarse": "coarse GPR v1 *(off-budget control)*"}
 for a in order:
     m = mast[a]
     pp = int(float(m["promoted_params"] or 0))
@@ -136,7 +136,7 @@ w()
 w("| arm | VQA | Δ vs W4 | POPE | Δ vs W4 | constraint |")
 w("|---|---:|---:|---:|---:|:--|")
 VQA_W4, POPE_W4 = 77.39, 89.40
-rows3 = ["all_w4", "gcq_primary", "vqa_driven", "maba_style_additive", "additive_gcq",
+rows3 = ["all_w4", "gpr_primary", "vqa_driven", "maba_style_additive", "additive_gpr",
          "historical_coarse"] + [f"random_seed_{i:02d}" for i in range(1, 11)]
 lbl3 = dict(label); lbl3.update({f"random_seed_{i:02d}": f"random seed {i:02d}" for i in range(1, 11)})
 for a in rows3:
@@ -159,7 +159,7 @@ w("## Table 4 — Grounding restoration at matched memory")
 w()
 w("`rec_eval_refcoco_val_1k` (n=1000). Primary columns use the frozen evaluation "
   "parser and the pre-registered anchor and recovery formula "
-  "(`gcq_upgrade_protocol.json`: recovery = (candidate − W4)/(BF16 − W4)). "
+  "(`gpr_upgrade_protocol.json`: recovery = (candidate − W4)/(BF16 − W4)). "
   "The right-hand block re-scores the same generations with a format-tolerant parser "
   "that accepts a box under an alternate key or with string-typed coordinates, as a "
   "robustness check.")
@@ -171,8 +171,8 @@ def rec_pct(a, pol):
     b = float(arms["BF16"][f"acc_{pol}"]); ww = float(arms["all_w4"][f"acc_{pol}"])
     x = float(arms[a][f"acc_{pol}"])
     return f"{100*(x-ww)/(b-ww):.1f}" if abs(b-ww) > 1e-9 else "--"
-rows4 = ["BF16", "all_w4", "gcq_primary", "vqa_driven", "maba_style_additive",
-         "additive_gcq", "historical_coarse"]
+rows4 = ["BF16", "all_w4", "gpr_primary", "vqa_driven", "maba_style_additive",
+         "additive_gpr", "historical_coarse"]
 lbl4 = dict(label); lbl4["BF16"] = "BF16 (ceiling)"
 for a in rows4:
     r = arms[a]
@@ -193,21 +193,21 @@ w(f"| random, best of 10 | {max(float(arms[a]['acc_strict']) for a in rs):.1f} |
 w("| *diag: independent GPTQ W4* | 82.0 | 0.7208 | 0.6418 | 0.2 | — | 82.0 | 0.2 | — |")
 w()
 w("**Paired image-clustered bootstrap** (10,000 resamples, clustered on image, seed 0), "
-  "GCQ minus each control, REC@0.5 points:")
+  "GPR minus each control, REC@0.5 points:")
 w()
 w("| contrast | frozen parser | format-tolerant |")
 w("|---|---|---|")
 for k, nm in (("all_w4", "uniform W4"), ("random_mean", "random (pooled mean)"),
               ("vqa_driven", "VQA-driven"), ("maba_style_additive", "MABA-style"),
-              ("historical_coarse", "coarse GCQ v1")):
+              ("historical_coarse", "coarse GPR v1")):
     cells = []
     for pol in ("strict", "schema"):
-        v = boot[pol]["rec"][f"gcq_minus_{k}"]
+        v = boot[pol]["rec"][f"gpr_minus_{k}"]
         mark = "" if v["excludes_zero"] else " *(n.s.)*"
         cells.append(f"{100*v['delta']:+.2f} [{100*v['ci95'][0]:+.2f}, {100*v['ci95'][1]:+.2f}]{mark}")
-    w(f"| GCQ − {nm} | {cells[0]} | {cells[1]} |")
+    w(f"| GPR − {nm} | {cells[0]} | {cells[1]} |")
 w()
-w("Under the pre-registered definition GCQ recovers **75.7 %** of the uniform-W4 grounding "
+w("Under the pre-registered definition GPR recovers **75.7 %** of the uniform-W4 grounding "
   "loss on REC@0.5 and **79.9 %** on the protocol's primary macro-GIoU objective, at +2.2 % "
   "decoder weight memory, and beats every matched-memory control. Under format-tolerant "
   "re-scoring the recovery is 69.2 % and the margin over the principled controls is no longer "

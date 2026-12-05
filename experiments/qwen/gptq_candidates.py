@@ -1,4 +1,4 @@
-"""Canonical packed GPTQ projection candidates for the GCQ upgrade.
+"""Canonical packed GPTQ projection candidates for the GPR upgrade.
 
 The W4 and W8 alternatives for a projection are generated from the same
 pristine weight and independent clones of one Hessian. Candidates persist as
@@ -501,7 +501,7 @@ class GPTQCandidateCache:
             architecture = validate_qwen_projections(projection_values)
         manifest = {
             "schema_version": SCHEMA_VERSION,
-            "artifact_kind": "gcq_packed_gptq_projection_bank",
+            "artifact_kind": "gpr_packed_gptq_projection_bank",
             "recipe": recipe.as_dict(),
             "recipe_sha256": recipe.recipe_sha256,
             "packing": dict(CANONICAL_PACKING),
@@ -607,7 +607,7 @@ class GPTQCandidateCache:
     def _validate_saved_manifest(manifest: Mapping[str, Any]) -> None:
         if manifest.get("schema_version") != SCHEMA_VERSION:
             raise GPTQCandidateError("unsupported candidate-bank schema version")
-        if manifest.get("artifact_kind") != "gcq_packed_gptq_projection_bank":
+        if manifest.get("artifact_kind") != "gpr_packed_gptq_projection_bank":
             raise GPTQCandidateError("wrong candidate-bank artifact kind")
         recipe_value = manifest.get("recipe")
         if not isinstance(recipe_value, dict):
@@ -821,7 +821,7 @@ class GPTQCandidateCache:
         added_code_bytes = code_bytes - uniform_w4_code_bytes
         return {
             "schema_version": 1,
-            "artifact_kind": "gcq_decoder_payload_composition",
+            "artifact_kind": "gpr_decoder_payload_composition",
             "candidate_bank_manifest_sha256": self.manifest_sha256,
             "promotions": sorted(selected),
             "projection_bits": rows,
@@ -906,7 +906,7 @@ class GPTQCandidateCache:
                 raise AssertionError("packed composition payload accounting mismatch")
             manifest = {
                 "schema_version": 1,
-                "artifact_kind": "gcq_materialized_packed_decoder_composition",
+                "artifact_kind": "gpr_materialized_packed_decoder_composition",
                 "candidate_bank_manifest_file_sha256": sha256_file(self.root / "manifest.json"),
                 "candidate_bank_manifest_content_sha256": self.manifest_sha256,
                 "packing": self.manifest["packing"],

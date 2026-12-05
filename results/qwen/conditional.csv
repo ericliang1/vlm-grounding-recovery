@@ -1,10 +1,10 @@
 arm,n_own_parsed,acc_given_own_parsed,iou_given_own_parsed,n_common,acc_on_common_subset,iou_on_common_subset
 BF16,1000,89.0,0.8133,311,90.03,0.8084
 all_w4,936,83.65,0.7535,311,86.5,0.7752
-gcq_primary,991,86.48,0.7841,311,87.46,0.7842
+gpr_primary,991,86.48,0.7841,311,87.46,0.7842
 vqa_driven,984,85.67,0.7765,311,86.82,0.7743
 maba_style_additive,989,85.54,0.7734,311,86.5,0.7758
-additive_gcq,948,84.28,0.7615,311,87.14,0.7811
+additive_gpr,948,84.28,0.7615,311,87.14,0.7811
 historical_coarse,949,84.72,0.7684,311,85.85,0.7809
 random_seed_01,981,85.52,0.7754,311,86.5,0.7817
 random_seed_02,987,86.63,0.7809,311,86.5,0.7792

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "artifact_kind": "gcq_gptq_packing_spec",
+  "artifact_kind": "gpr_gptq_packing_spec",
   "code_tensor_order": "row_major_out_features_then_in_features",
   "group_axis": "input_features",
   "group_size": 128,

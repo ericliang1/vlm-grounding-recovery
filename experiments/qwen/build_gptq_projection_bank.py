@@ -1,4 +1,4 @@
-"""Build the frozen, packed W4/W8 GPTQ projection bank for GCQ.
+"""Build the frozen, packed W4/W8 GPTQ projection bank for GPR.
 
 The expensive path is deliberately separated from the validation helpers.  In
 particular, importing this module does not import Transformers or access the
@@ -45,7 +45,7 @@ from recovery_utils import BASE_MODEL, BASE_REVISION
 CALIBRATION_SAMPLES = 128
 SEQUENCE_LENGTH = 512
 EXPECTED_CAPTURE_TOKENS = CALIBRATION_SAMPLES * SEQUENCE_LENGTH
-PROTOCOL_ID = "gcq-projection-gptq-beam-v2"
+PROTOCOL_ID = "gpr-projection-gptq-beam-v2"
 PROTOCOL_STATUS = "design_frozen_inputs_unbound"
 CANONICAL_ROLE_SHAPES: dict[str, tuple[int, int]] = {
     "self_attn.q_proj": (2048, 2048),
@@ -127,7 +127,7 @@ def validate_protocol(
     if requested_revision != BASE_REVISION:
         raise ProjectionBankBuildError(f"revision must remain pinned to {BASE_REVISION}")
     if protocol.get("schema_version") != 1 or protocol.get("protocol_id") != PROTOCOL_ID:
-        raise ProjectionBankBuildError("wrong GCQ upgrade protocol/schema")
+        raise ProjectionBankBuildError("wrong GPR upgrade protocol/schema")
     if protocol.get("status") != PROTOCOL_STATUS or protocol.get("bound_hashes") is not None:
         raise ProjectionBankBuildError("candidate bank requires the frozen, pre-score unbound protocol")
 
@@ -248,7 +248,7 @@ def validate_calibration_provenance(
     dataset_revision = _immutable_commit(dataset.get("revision"), "calibration dataset revision")
 
     selection = _mapping(calibration.get("selection"), "calibration selection")
-    if selection.get("namespace") != "gcq-gptq-calibration-v1":
+    if selection.get("namespace") != "gpr-gptq-calibration-v1":
         raise ProjectionBankBuildError("wrong calibration selection namespace")
     if _plain_int(selection.get("seed"), "calibration selection seed") != protocol.calibration_seed:
         raise ProjectionBankBuildError("calibration seed differs from protocol")
@@ -708,8 +708,8 @@ def build_gptq_projection_bank(
 
 def load_pinned_model(protocol: ValidatedProtocol, *, device: str) -> torch.nn.Module:
     """Lazy GPU/model imports keep CPU test collection network-free."""
-    import gcq_patches
-    gcq_patches.apply_fast_patch_embed()
+    import gpr_patches
+    gpr_patches.apply_fast_patch_embed()
     from transformers import AutoModelForImageTextToText
 
     return AutoModelForImageTextToText.from_pretrained(
@@ -725,8 +725,8 @@ def main() -> None:
     parser.add_argument(
         "--protocol",
         type=Path,
-        default=Path(__file__).with_name("gcq_upgrade_protocol.json"),
-        help="frozen pre-score GCQ upgrade protocol JSON",
+        default=Path(__file__).with_name("gpr_upgrade_protocol.json"),
+        help="frozen pre-score GPR upgrade protocol JSON",
     )
     parser.add_argument("--calibration-manifest", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="new packed bank directory (must not exist)")

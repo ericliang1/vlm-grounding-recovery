@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Freeze additive GCQ, VQA, attention, and exact-cost random LFM pilots."""
+"""Freeze additive GPR, VQA, attention, and exact-cost random LFM pilots."""
 from __future__ import annotations
 
 import argparse
@@ -7,8 +7,8 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from allocate_gcq_beam import Candidate
-from build_gcq_controls import ExactSubsetCounter, subset_cost
+from allocate_gpr_beam import Candidate
+from build_gpr_controls import ExactSubsetCounter, subset_cost
 
 
 def sha256_file(path: Path) -> str:
@@ -60,7 +60,7 @@ def main() -> int:
     parser.add_argument(
         "--core-only",
         action="store_true",
-        help="freeze only GCQ and VQA-guided plans; skip architecture-specific and random controls",
+        help="freeze only GPR and VQA-guided plans; skip architecture-specific and random controls",
     )
     parser.add_argument("--random-seeds", nargs="+", type=int,
                         default=list(range(2026082201, 2026082211)))
@@ -83,7 +83,7 @@ def main() -> int:
         raise ValueError("inventory and sensitivity maps cover different modules")
 
     plans: list[tuple[str, list[str], str]] = [
-        ("gcq_additive_pilot", additive_exact(rec, target),
+        ("gpr_additive_pilot", additive_exact(rec, target),
          "exact-cost additive knapsack over grounding coordinate-KL repair"),
         ("vqa_guided", additive_exact(vqa, target),
          "exact-cost additive knapsack over VQA answer-token KL repair"),
