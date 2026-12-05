@@ -3,14 +3,19 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+*.egg-info/
 
-# OS
+# OS / editors
 .DS_Store
+.vscode/
+.idea/
 
-# LaTeX build products (tracked figure assets live in paper/figures/)
+# LaTeX build products and generated figure PDFs (make figures / make paper)
+paper/figures/
 paper/*.aux
 paper/*.log
 paper/*.out
+paper/*.toc
 paper/*.bbl
 paper/*.blg
 paper/*.fls
@@ -20,4 +25,9 @@ paper/*.pdf
 docs/*.aux
 docs/*.log
 docs/*.out
+docs/*.toc
+docs/*.pdf
 texput.log
+
+# Experiment outputs live under $GCQ_RUNS, never in the tree
+runs/

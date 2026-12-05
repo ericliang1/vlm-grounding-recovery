@@ -54,7 +54,7 @@ For LFM, recovery is `(arm - 39.6) / (45.6 - 39.6)`. The validation recovery is 
 
 Promoted arms and the W4 anchor were run on V100 GPUs; the BF16 grounding ceiling
 is the L40S measurement, so the recovery percentages use a cross-hardware ceiling
-(raw gains over W4 are same-hardware). See `docs/LFM1.6.md` for the run log.
+(raw gains over W4 are same-hardware). See `docs/lfm_pipeline.md` for the run log.
 
 ### General capability at the exact 11 MiB allocation budget
 
@@ -83,4 +83,4 @@ For LFM at 11 MiB, recovery is `(arm - 39.7) / (45.2 - 39.7)`.
 |---|---|---|
 | GPR REC@0.5 / recovery | 42.00 / **40.0%** | 41.40 / **30.9%** |
 | in the submitted paper | abstract, Section 4 text, Figure 1 | Table 1 |
-| source tables | `results/lfm/lfm1p6_tables.md` | `docs/LFM1.6.md` (this section) |
+| source tables | `results/lfm/lfm1p6_tables.md` | `docs/lfm_pipeline.md` (this section) |
