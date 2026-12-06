@@ -8,19 +8,19 @@ evaluation.
 
 | Decoder layer | Layer class | Modified projection | Precision change | Added memory (MiB) |
 |---:|---|---|---:|---:|
-| 3 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 5 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 11 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 15 | Attention | Query (`q_proj`) | W4 $\rightarrow$ W8 | 2.0 |
-| 15 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 16 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 17 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 20 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 21 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 23 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 25 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 26 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 1.0 |
-| 26 | Attention | Query (`q_proj`) | W4 $\rightarrow$ W8 | 2.0 |
+| 3 | Attention | Value (`v_proj`) | W4 → W8 | 1.0 |
+| 5 | Attention | Value (`v_proj`) | W4 → W8 | 1.0 |
+| 11 | Attention | Value (`v_proj`) | W4 → W8 | 1.0 |
+| 15 | Attention | Query (`q_proj`) | W4 → W8 | 2.0 |
+| 15 | Attention | Value (`v_proj`) | W4 → W8 | 1.0 |
+| 16 | Attention | Key (`k_proj`) | W4 → W8 | 1.0 |
+| 17 | Attention | Value (`v_proj`) | W4 → W8 | 1.0 |
+| 20 | Attention | Key (`k_proj`) | W4 → W8 | 1.0 |
+| 21 | Attention | Key (`k_proj`) | W4 → W8 | 1.0 |
+| 23 | Attention | Key (`k_proj`) | W4 → W8 | 1.0 |
+| 25 | Attention | Key (`k_proj`) | W4 → W8 | 1.0 |
+| 26 | Attention | Key (`k_proj`) | W4 → W8 | 1.0 |
+| 26 | Attention | Query (`q_proj`) | W4 → W8 | 2.0 |
 | **Total** | **Attention** | **13 projections across 10 layers** |  | **15.0** |
 
 Qwen's allocation is entirely attention-based, but it does not restore every
@@ -32,21 +32,21 @@ projections.
 
 | Decoder layer | Layer class | Modified projection | Precision change | Added memory (MiB) |
 |---:|---|---|---:|---:|
-| 0 | Convolution | Output (`conv.out_proj`) | W4 $\rightarrow$ W8 | 2.0 |
-| 4 | Convolution | Output (`conv.out_proj`) | W4 $\rightarrow$ W8 | 2.0 |
-| 5 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 5 | Attention | Output (`out_proj`) | W4 $\rightarrow$ W8 | 2.0 |
-| 5 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 7 | Convolution | Output (`conv.out_proj`) | W4 $\rightarrow$ W8 | 2.0 |
-| 7 | Feed-forward | Second projection (`w2`) | W4 $\rightarrow$ W8 | 8.0 |
-| 8 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 8 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 10 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 10 | Attention | Output (`out_proj`) | W4 $\rightarrow$ W8 | 2.0 |
-| 10 | Feed-forward | Third projection (`w3`) | W4 $\rightarrow$ W8 | 8.0 |
-| 12 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 12 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 14 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 0.5 |
+| 0 | Convolution | Output (`conv.out_proj`) | W4 → W8 | 2.0 |
+| 4 | Convolution | Output (`conv.out_proj`) | W4 → W8 | 2.0 |
+| 5 | Attention | Key (`k_proj`) | W4 → W8 | 0.5 |
+| 5 | Attention | Output (`out_proj`) | W4 → W8 | 2.0 |
+| 5 | Attention | Value (`v_proj`) | W4 → W8 | 0.5 |
+| 7 | Convolution | Output (`conv.out_proj`) | W4 → W8 | 2.0 |
+| 7 | Feed-forward | Second projection (`w2`) | W4 → W8 | 8.0 |
+| 8 | Attention | Key (`k_proj`) | W4 → W8 | 0.5 |
+| 8 | Attention | Value (`v_proj`) | W4 → W8 | 0.5 |
+| 10 | Attention | Key (`k_proj`) | W4 → W8 | 0.5 |
+| 10 | Attention | Output (`out_proj`) | W4 → W8 | 2.0 |
+| 10 | Feed-forward | Third projection (`w3`) | W4 → W8 | 8.0 |
+| 12 | Attention | Key (`k_proj`) | W4 → W8 | 0.5 |
+| 12 | Attention | Value (`v_proj`) | W4 → W8 | 0.5 |
+| 14 | Attention | Key (`k_proj`) | W4 → W8 | 0.5 |
 | **Total** | **Mixed** | **15 projections across 8 layers** |  | **30.0** |
 
 LFM's allocation is distributed across attention, convolution, and
@@ -77,16 +77,16 @@ LFM allocation adds 11,534,336 bytes (11.0 MiB). Frozen plan:
 
 | Decoder layer | Layer class | Modified projection | Precision change | Added memory (MiB) |
 |---:|---|---|---:|---:|
-| 0 | Convolution | Output (`conv.out_proj`) | W4 $\rightarrow$ W8 | 2.0 |
-| 4 | Convolution | Output (`conv.out_proj`) | W4 $\rightarrow$ W8 | 2.0 |
-| 5 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 5 | Attention | Output (`out_proj`) | W4 $\rightarrow$ W8 | 2.0 |
-| 5 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 8 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 10 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 10 | Attention | Output (`out_proj`) | W4 $\rightarrow$ W8 | 2.0 |
-| 12 | Attention | Key (`k_proj`) | W4 $\rightarrow$ W8 | 0.5 |
-| 12 | Attention | Value (`v_proj`) | W4 $\rightarrow$ W8 | 0.5 |
+| 0 | Convolution | Output (`conv.out_proj`) | W4 → W8 | 2.0 |
+| 4 | Convolution | Output (`conv.out_proj`) | W4 → W8 | 2.0 |
+| 5 | Attention | Key (`k_proj`) | W4 → W8 | 0.5 |
+| 5 | Attention | Output (`out_proj`) | W4 → W8 | 2.0 |
+| 5 | Attention | Value (`v_proj`) | W4 → W8 | 0.5 |
+| 8 | Attention | Value (`v_proj`) | W4 → W8 | 0.5 |
+| 10 | Attention | Key (`k_proj`) | W4 → W8 | 0.5 |
+| 10 | Attention | Output (`out_proj`) | W4 → W8 | 2.0 |
+| 12 | Attention | Key (`k_proj`) | W4 → W8 | 0.5 |
+| 12 | Attention | Value (`v_proj`) | W4 → W8 | 0.5 |
 | **Total** | **Mixed** | **10 projections across 6 layers** |  | **11.0** |
 
 At this budget the LFM allocation contains attention and convolution projections

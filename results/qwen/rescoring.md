@@ -34,7 +34,7 @@ only when one is genuinely present. Three nested acceptance policies:
 `rescore_arms.py` asserts that the `strict` policy reproduces the frozen
 per-arm accuracy exactly on all 18 arms before reporting anything. It does.
 
-Two traps worth recording, both caught by `test_boxparse.py`:
+Two traps worth recording, both caught by `test_boxparse.py` (CPU test suite, no longer in the tree):
 
 - A naive integer scan reads the `2` out of `"box_2d"` and the `888` out of
   `0.888`, fabricating boxes. Key names and decimal fractions are stripped first.
@@ -166,7 +166,7 @@ corrected parser before it is written up as a finding.
 
 **That the v1 arms are clean sharpens the question about the new pipeline.** Same
 harness, same prompt, same base revision, same materialize-and-evaluate path
-(`diag_gptqown_w4` was built by `gptq_own.py`, written to a checkpoint and scored
+(`diag_gptqown_w4` was built by `gptq_own.py` (v1 GPTQ, no longer in the tree), written to a checkpoint and scored
 identically, at 0.2 % pf). Yet the candidate bank's uniform-W4 checkpoint drifts
 off-schema on 18.5 % of examples and the v1 in-place W4-RTN drifts on 0.0 %. The
 drift is also systematic rather than random — the dominant failure form is the

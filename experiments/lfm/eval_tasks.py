@@ -1,4 +1,4 @@
-"""Evaluation harness for LiquidAI/LFM2.5-VL-450M: REC, VQA, POPE.
+"""Evaluation harness for the LiquidAI/LFM2.5-VL family: REC, VQA, POPE.
 
 LFM needs its own harness rather than a flag on `experiments/qwen/eval_rec.py`, because its
 output and input conventions both differ from Qwen3-VL:
@@ -31,10 +31,8 @@ from PIL import Image
 from eval_vqa import parse_yes_no, vqa_normalize, vqa_soft_score
 from quant_utils import rtn_quant_tensor_
 from recovery_utils import IOU_THRESHOLDS, precise_iou_score
-from decoder_inventory import inventory
+from decoder_inventory import MODEL, REVISION, inventory
 
-MODEL = "LiquidAI/LFM2.5-VL-450M"
-REVISION = "fc6221ca597f3315e4f82fc2df606783267b34ba"
 DATA = Path("/projectnb/rise-tower/eric1/GPR/data")
 SUBSETS = Path(__file__).resolve().parents[2] / "data" / "subsets"
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
