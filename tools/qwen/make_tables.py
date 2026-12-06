@@ -1,7 +1,7 @@
 """Emit the four paper tables from the frozen run logs.
 
 Primary numbers are the pre-registered ones (frozen strict parser, bank
-uniform-W4 anchor, per gpr_upgrade_protocol.json). Parse failure is carried as
+uniform-W4 anchor, per upgrade_protocol.json). Parse failure is carried as
 its own column throughout, and the format-tolerant re-score sits beside it as a
 robustness column rather than replacing anything.
 """
@@ -159,7 +159,7 @@ w("## Table 4 — Grounding restoration at matched memory")
 w()
 w("`rec_eval_refcoco_val_1k` (n=1000). Primary columns use the frozen evaluation "
   "parser and the pre-registered anchor and recovery formula "
-  "(`gpr_upgrade_protocol.json`: recovery = (candidate − W4)/(BF16 − W4)). "
+  "(`upgrade_protocol.json`: recovery = (candidate − W4)/(BF16 − W4)). "
   "The right-hand block re-scores the same generations with a format-tolerant parser "
   "that accepts a box under an alternate key or with string-typed coordinates, as a "
   "robustness check.")
@@ -214,7 +214,7 @@ w("Under the pre-registered definition GPR recovers **75.7 %** of the uniform-W4
   "individually significant at n=1000; the ordering is unchanged.")
 w()
 
-path = OUT / "paper_tables.md"
+path = OUT / "tables.md"
 path.write_text("\n".join(L) + "\n")
 print("\n".join(L))
 print(f"\n[written to {path}]", file=sys.stderr)

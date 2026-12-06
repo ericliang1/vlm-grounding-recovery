@@ -708,8 +708,8 @@ def build_gptq_projection_bank(
 
 def load_pinned_model(protocol: ValidatedProtocol, *, device: str) -> torch.nn.Module:
     """Lazy GPU/model imports keep CPU test collection network-free."""
-    import gpr_patches
-    gpr_patches.apply_fast_patch_embed()
+    import model_patches
+    model_patches.apply_fast_patch_embed()
     from transformers import AutoModelForImageTextToText
 
     return AutoModelForImageTextToText.from_pretrained(
@@ -725,7 +725,7 @@ def main() -> None:
     parser.add_argument(
         "--protocol",
         type=Path,
-        default=Path(__file__).with_name("gpr_upgrade_protocol.json"),
+        default=Path(__file__).with_name("upgrade_protocol.json"),
         help="frozen pre-score GPR upgrade protocol JSON",
     )
     parser.add_argument("--calibration-manifest", type=Path, required=True)

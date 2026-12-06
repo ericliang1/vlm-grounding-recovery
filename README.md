@@ -30,39 +30,46 @@ $GPR_DATA/coco_ann/ann2014.zip     COCO 2014 instance annotations
 ```
 
 * `data/fetch_coco_images.py --manifests data/subsets/*.json` downloads the COCO images named in the manifests; `experiments/qwen/build_subsets.py` regenerates the RefCOCO and VQAv2 manifests from scratch (seed 0).
-* RefCOCO/+/g (`jxu124/refcoco*`), WikiText-2 (GPTQ calibration) and the two models (`Qwen/Qwen3-VL-2B-Instruct`, `LiquidAI/LFM2.5-VL-1.6B`) are pulled from Hugging Face at the revisions pinned in `docs/qwen_pipeline.md` and `configs/`.
+* RefCOCO/+/g (`jxu124/refcoco*`), WikiText-2 (GPTQ calibration) and the two models (`Qwen/Qwen3-VL-2B-Instruct`, `LiquidAI/LFM2.5-VL-1.6B`) are pulled from Hugging Face at the revisions pinned in `docs/` and `configs/`.
 
 ## How to reproduce
 
-Run everything from the repository root after `source env.sh`.
+Run everything from the repository root after `source env.sh`. Each model has one runbook in `docs/`, one implementation directory in `experiments/`, one set of drivers in `scripts/` and one set of table builders in `tools/`, laid out the same way.
 
-1.  **Qwen3-VL-2B.** `docs/qwen_pipeline.md` gives every command in order (score-blind inputs → GPTQ candidate bank → freeze → probe → beam → controls → evaluation). The GPU stages are SGE drivers:
+1.  **Qwen3-VL-2B** (GPTQ W4 anchor, conditional-beam allocation). `docs/qwen_pipeline.md` gives every command in order: score-blind inputs → GPTQ candidate bank → freeze → profile → beam → controls → evaluation. GPU stages are SGE array jobs:
     ```bash
-    make submit job=qwen/run_gpr_beam_loop        # width-4 beam over the frozen top-24 shortlist
-    make submit job=qwen/run_gpr_control_scores   # VQA-guided and MABA-style control scores
-    make submit job=qwen/run_gpr_comparison       # decode and score the frozen comparison plan
-    make submit job=qwen/run_gpr_rec_eval         # held-out REC@0.5 per arm
-    make submit job=qwen/run_gpr_vqa_pope         # VQAv2 and POPE constraint pass
+    make submit job=qwen/run_beam_loop        # width-4 beam over the frozen top-24 shortlist
+    make submit job=qwen/run_control_scores   # VQA-guided and MABA-style control scores
+    make submit job=qwen/run_comparison       # decode and score the frozen comparison plan
+    make submit job=qwen/run_rec_eval         # held-out REC@0.5 per arm
+    make submit job=qwen/run_vqa_pope         # VQAv2 and POPE constraint pass
     ```
 
-2.  **LFM2.5-VL-1.6B.** Submit the drivers in `scripts/lfm/` in the order given in `docs/lfm_pipeline.md`: `run_lfm1p6_rtn_blackwell` → `run_lfm1p6_profiles_blackwell` → `run_lfm1p6_allocations_blackwell` + `run_lfm1p6_constraints_blackwell` → `run_lfm1p6_finish_core_blackwell` → `run_lfm1p6_refcoco_full_blackwell` → `run_lfm1p6_11mib_*` → `run_final_bf16_vqa_pope_*`. Each driver is resume-safe and asserts its expected GPUs.
+2.  **LFM2.5-VL-1.6B** (RTN W4 anchor, exact-cost additive allocation). `docs/lfm_pipeline.md` gives every command in order: quantization curve → profile → allocations → evaluation → decoded and reconstruction controls → full RefCOCO → 11 MiB budget. GPU stages run inside an interactive GPU session:
+    ```bash
+    make exec job=lfm/run_quant_curve         # BF16 / W8 / W4 / W3 curve
+    make exec job=lfm/run_profiles            # token-KL maps over all 92 projections
+    make exec job=lfm/run_allocations_eval    # held-out REC per frozen allocation
+    make exec job=lfm/run_constraints_eval    # VQAv2 and POPE constraint pass
+    make exec job=lfm/run_refcoco_full        # full RefCOCO testA/testB transfer
+    ```
 
 3.  **Build the tables**
     ```bash
     make tables
     ```
 
-The paper's tables are in `results/tables.md` (both LFM budgets) and `results/allocations.md` (the restored projections); the raw per-arm numbers they are built from are under `results/qwen/` and `results/lfm/`.
+The paper's tables are in `results/tables.md` (both LFM budgets) and `results/allocations.md` (the restored projections). Per model, `results/<model>/tables.md` holds the tables rebuilt by `tools/<model>/make_tables.py` and the remaining files hold the raw per-arm numbers.
 
 ## Repo Structure
 
-* `/configs` → frozen contracts: `qwen/` (score-blind protocol, GPTQ packing spec), `lfm/` (92-projection decoder inventory)
+* `/configs` → frozen contracts: `qwen/` (score-blind upgrade protocol, GPTQ packing spec), `lfm/` (92-projection candidate inventory)
 * `/data` → frozen manifests (`subsets/`) and the COCO image fetcher
-* `/experiments` → `qwen/` and `lfm/` pipelines
-* `/scripts` → SGE drivers for the GPU stages (`qwen/`, `lfm/`)
-* `/tools` → re-scoring and table builders (`qwen/`, `lfm/`)
-* `/results` → the paper's tables and the raw numbers behind them
-* `/docs` → the two runbooks
+* `/experiments` → `qwen/` and `lfm/` implementations (`profile_*`, `build_*`, `eval_*`, `*_utils`)
+* `/scripts` → drivers for the GPU stages (`qwen/`: SGE array jobs, `lfm/`: interactive-session scripts)
+* `/tools` → table builders (`<model>/make_tables*.py`) and the Qwen re-scoring and memory audit
+* `/results` → the paper's tables and the raw numbers behind them (`qwen/`, `lfm/`)
+* `/docs` → the two runbooks, one per model, same structure
 
 After the freeze step, the Qwen launch protocol hash-binds the files in `experiments/qwen/` by name and content, and the GPU workers refuse to run if one changed; any later edit needs a new freeze. The exact code state used for the paper's runs is tagged `paper-run`.
 

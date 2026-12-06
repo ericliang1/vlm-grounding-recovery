@@ -83,4 +83,4 @@ For LFM at 11 MiB, recovery is `(arm - 39.7) / (45.2 - 39.7)`.
 |---|---|---|
 | GPR REC@0.5 / recovery | 42.00 / **40.0%** | 41.40 / **30.9%** |
 | in the submitted paper | abstract, Section 4 text, Figure 1 | Table 1 |
-| source tables | `results/lfm/lfm1p6_tables.md` | `docs/lfm_pipeline.md` (this section) |
+| source tables | `results/lfm/tables.md` | `docs/lfm_pipeline.md` (this section) |

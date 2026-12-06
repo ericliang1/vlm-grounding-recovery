@@ -11,7 +11,7 @@ Usage:
 """
 import os, re, json, csv, time, argparse
 import torch
-import gpr_patches; gpr_patches.apply_fast_patch_embed()
+import model_patches; model_patches.apply_fast_patch_embed()
 from transformers import AutoModelForImageTextToText, AutoProcessor
 from PIL import Image
 from recovery_utils import BASE_REVISION, sha256_file
