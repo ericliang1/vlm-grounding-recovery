@@ -1,5 +1,3 @@
-<h1 align="center">GPR: Grounding-Preserving Recovery for Quantized VLMs [NeurIPS] </h1>
-
 # GPR: Grounding-Preserving Recovery for Quantized VLMs
 
 Official code for the paper: [GPR: Grounding Preserving Recovery for Quantized Vision-Language Models in Edge Deployments](https://openreview.net/forum?id=qcjddsfLU3) (NeurIPS 2026 Workshop, ODI).
